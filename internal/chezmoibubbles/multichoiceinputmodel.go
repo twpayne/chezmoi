@@ -4,11 +4,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/charmbracelet/bubbles/help"
-	"github.com/charmbracelet/bubbles/key"
-	"github.com/charmbracelet/bubbles/paginator"
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	"charm.land/bubbles/v2/help"
+	"charm.land/bubbles/v2/key"
+	"charm.land/bubbles/v2/paginator"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 )
 
 // This is adapted from github.com/charmbracelet/gum/blob/main/choose/... for
@@ -74,11 +74,6 @@ var (
 )
 
 func NewMultichoiceInputModel(prompt string, choices []string, defaultValue *[]string) MultichoiceInputModel {
-	var (
-		subduedStyle     = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#847A85", Dark: "#979797"})
-		verySubduedStyle = lipgloss.NewStyle().Foreground(lipgloss.AdaptiveColor{Light: "#DDDADA", Dark: "#3C3C3C"})
-	)
-
 	currentSelected := 0
 	hasSelectedItems := defaultValue != nil && len(*defaultValue) > 0
 	startingIndex := 0
@@ -99,8 +94,6 @@ func NewMultichoiceInputModel(prompt string, choices []string, defaultValue *[]s
 	pager.SetTotalPages((len(items) + height - 1) / height)
 	pager.PerPage = height
 	pager.Type = paginator.Dots
-	pager.ActiveDot = subduedStyle.Render("•")
-	pager.InactiveDot = verySubduedStyle.Render("•")
 	pager.KeyMap = paginator.KeyMap{}
 	pager.Page = startingIndex / height
 
@@ -116,7 +109,7 @@ func NewMultichoiceInputModel(prompt string, choices []string, defaultValue *[]s
 			key.WithHelp("ctrl+a", "select all"),
 		),
 		Toggle: key.NewBinding(
-			key.WithKeys(" ", "tab", "x", "ctrl+@"),
+			key.WithKeys("space", "tab", "x"),
 			key.WithHelp("x", "toggle"),
 		),
 		Abort: key.NewBinding(
@@ -146,15 +139,22 @@ func NewMultichoiceInputModel(prompt string, choices []string, defaultValue *[]s
 		keymap:      km,
 	}
 
-	return m
+	// Assume a dark background until the terminal reports otherwise.
+	return m.setHasDarkBackground(true)
 }
 
 func (m MultichoiceInputModel) Init() tea.Cmd {
-	return nil
+	// Request the terminal's background color. Do not use
+	// charm.land/lipgloss/v2/compat for this, as it queries the terminal when
+	// it is imported, which can block forever on Windows.
+	return tea.RequestBackgroundColor
 }
 
 func (m MultichoiceInputModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.BackgroundColorMsg:
+		return m.setHasDarkBackground(msg.IsDark()), nil
+
 	case tea.WindowSizeMsg:
 		return m, nil
 
@@ -248,9 +248,9 @@ func (m MultichoiceInputModel) Value() []string {
 	return out
 }
 
-func (m MultichoiceInputModel) View() string {
+func (m MultichoiceInputModel) View() tea.View {
 	if m.quitting {
-		return ""
+		return tea.NewView("")
 	}
 
 	var s strings.Builder
@@ -289,7 +289,7 @@ func (m MultichoiceInputModel) View() string {
 	}
 	parts = append(parts, s.String(), m.help.View(m.keymap))
 
-	return lipgloss.JoinVertical(lipgloss.Left, parts...)
+	return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, parts...))
 }
 
 func (m MultichoiceInputModel) deselectAll() MultichoiceInputModel {
@@ -335,4 +335,22 @@ func (k keymap) ShortHelp() []key.Binding {
 		k.Submit,
 		k.ToggleAll,
 	}
+}
+
+// setHasDarkBackground sets the styles that depend on the terminal's background
+// color.
+func (m MultichoiceInputModel) setHasDarkBackground(hasDarkBackground bool) MultichoiceInputModel {
+	lightDark := lipgloss.LightDark(hasDarkBackground)
+	subduedStyle := lipgloss.NewStyle().Foreground(lightDark(
+		lipgloss.Color("#847A85"),
+		lipgloss.Color("#979797"),
+	))
+	verySubduedStyle := lipgloss.NewStyle().Foreground(lightDark(
+		lipgloss.Color("#DDDADA"),
+		lipgloss.Color("#3C3C3C"),
+	))
+	m.paginator.ActiveDot = subduedStyle.Render("•")
+	m.paginator.InactiveDot = verySubduedStyle.Render("•")
+	m.help.Styles = help.DefaultStyles(hasDarkBackground)
+	return m
 }

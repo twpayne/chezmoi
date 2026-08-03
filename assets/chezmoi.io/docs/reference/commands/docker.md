@@ -10,7 +10,7 @@
     `chezmoi docker`.
 
 Install chezmoi, run [`chezmoi init --apply`][init-command], and optionally
-execute your shell in [Docker](https://docker.com/) containers.
+execute your shell in [Docker][docker] containers.
 
 ## Subcommands
 
@@ -60,5 +60,6 @@ chezmoi docker exec $CONTAINER_ID $YOUR_GITHUB_USERNAME
 chezmoi docker run -p apk alpine:latest $YOUR_GITHUB_USERNAME
 ```
 
+[docker]: https://docker.com/
 [init-command]: /reference/commands/init.md
 [podman-command]: /reference/commands/podman.md

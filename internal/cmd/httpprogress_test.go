@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/alecthomas/assert/v2"
-	tea "github.com/charmbracelet/bubbletea"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
@@ -66,7 +66,10 @@ func TestHTTPProgressMeter(t *testing.T) {
 			_, err = io.ReadFull(resp.Body, make([]byte, len(tc.body)))
 			assert.NoError(t, err)
 			body := chezmoiassert.Type[*httpProgressMeterBodyReadCloser](t, resp.Body)
-			go body.program.Send(tea.KeyMsg{Type: tea.KeyCtrlC})
+			go body.program.Send(tea.KeyPressMsg{
+				Code: 'c',
+				Mod:  tea.ModCtrl,
+			})
 			_, err = io.ReadAll(resp.Body)
 			chezmoiassert.ErrorIsType[*chezmoi.ExitWithCodeError](t, err)
 			chezmoiassert.ErrorIsType[*chezmoi.ExitWithCodeError](t, resp.Body.Close())

@@ -1,4 +1,15 @@
 {
+  "charm.land/bubbles/v2/progress": [
+    "CAPABILITY_EXEC",
+    "CAPABILITY_READ_SYSTEM_STATE"
+  ],
+  "charm.land/bubbletea/v2": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE"
+  ],
+  "charm.land/lipgloss/v2": [
+    "CAPABILITY_EXEC",
+    "CAPABILITY_READ_SYSTEM_STATE"
+  ],
   "chezmoi.io/chezmoi/v2": [
     "CAPABILITY_ARBITRARY_EXECUTION",
     "CAPABILITY_CGO",
@@ -17,7 +28,6 @@
   "chezmoi.io/chezmoi/v2/internal/chezmoi": [
     "CAPABILITY_ARBITRARY_EXECUTION",
     "CAPABILITY_CGO",
-    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_OPERATING_SYSTEM",
     "CAPABILITY_RUNTIME",
@@ -46,7 +56,6 @@
   ],
   "github.com/bartventer/httpcache/internal": [
     "CAPABILITY_CGO",
-    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_OPERATING_SYSTEM",
     "CAPABILITY_RUNTIME"
@@ -59,7 +68,6 @@
   ],
   "github.com/betterleaks/betterleaks/v2/internal/logging": [
     "CAPABILITY_CGO",
-    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE"
   ],
   "github.com/betterleaks/betterleaks/v2/internal/urlredact": [
@@ -77,8 +85,8 @@
   "github.com/betterleaks/betterleaks/v2/sources/internal/stream": [
     "CAPABILITY_MODIFY_SYSTEM_STATE"
   ],
-  "github.com/charmbracelet/bubbletea": [
-    "CAPABILITY_MODIFY_SYSTEM_STATE"
+  "github.com/charmbracelet/colorprofile": [
+    "CAPABILITY_EXEC"
   ],
   "github.com/charmbracelet/x/xpty": [
     "CAPABILITY_OPERATING_SYSTEM"
@@ -88,9 +96,6 @@
   ],
   "github.com/expr-lang/expr/vm": [
     "CAPABILITY_MODIFY_SYSTEM_STATE"
-  ],
-  "github.com/fsnotify/fsnotify": [
-    "CAPABILITY_READ_SYSTEM_STATE"
   ],
   "github.com/go-git/go-git/v5/plumbing/transport/file": [
     "CAPABILITY_OPERATING_SYSTEM"
@@ -110,16 +115,12 @@
   ],
   "github.com/gopasspw/gopass/internal/audit": [
     "CAPABILITY_CGO",
-    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_NETWORK"
   ],
   "github.com/gopasspw/gopass/internal/backend/crypto/age": [
     "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_REFLECT"
-  ],
-  "github.com/gopasspw/gopass/internal/backend/storage/fossilfs": [
-    "CAPABILITY_EXEC"
   ],
   "github.com/gopasspw/gopass/internal/config": [
     "CAPABILITY_MODIFY_SYSTEM_STATE"
@@ -129,7 +130,6 @@
   ],
   "github.com/gopasspw/gopass/pkg/debug": [
     "CAPABILITY_CGO",
-    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_UNANALYZED"
   ],

@@ -163,26 +163,26 @@ var helps = map[string]*help{
 			"  them or their attributes with the string no or a minus sign (-). The\n" +
 			"  available attribute modifiers and their abbreviations are:\n" +
 			"\n" +
-			"   Attribute modifier                  | Abbreviation\n" +
-			"  -------------------------------------|------------------------------------\n" +
-			"   after                               | a\n" +
-			"   before                              | b\n" +
-			"   empty                               | e\n" +
-			"   encrypted                           | none\n" +
-			"   exact                               | none\n" +
-			"   executable                          | x\n" +
-			"   external                            | none\n" +
-			"   once                                | o\n" +
-			"   onchange                            | none\n" +
-			"   private                             | p\n" +
-			"   readonly                            | r\n" +
-			"   remove                              | none\n" +
-			"   template                            | t\n" +
+			"   Attribute modifier                   | Abbreviation\n" +
+			"  --------------------------------------|-------------------------------------\n" +
+			"   after                                | a\n" +
+			"   before                               | b\n" +
+			"   empty                                | e\n" +
+			"   encrypted                            | none\n" +
+			"   exact                                | none\n" +
+			"   executable                           | x\n" +
+			"   external                             | none\n" +
+			"   once                                 | o\n" +
+			"   onchange                             | none\n" +
+			"   private                              | p\n" +
+			"   readonly                             | r\n" +
+			"   remove                               | none\n" +
+			"   template                             | t\n" +
 			"\n" +
 			"  The type of a target can be changed using a type modifier:\n" +
 			"\n" +
 			"   Type modifier\n" +
-			"  --------------------------------------------------------------------------\n" +
+			"  ----------------------------------------------------------------------------\n" +
 			"   create\n" +
 			"   modify\n" +
 			"   script\n" +
@@ -193,8 +193,7 @@ var helps = map[string]*help{
 			"\n" +
 			"  Multiple modifications may be specified by separating them with a comma (,).\n" +
 			"  If you use the -modifier form then you must put modifier after a -- to\n" +
-			"  prevent\n" +
-			"  chezmoi from interpreting -modifier as an option.",
+			"  prevent chezmoi from interpreting -modifier as an option.",
 		example: "" +
 			"  chezmoi chattr template ~/.bashrc\n" +
 			"  chezmoi chattr noempty ~/.profile\n" +
@@ -285,7 +284,7 @@ var helps = map[string]*help{
 	"docker": {
 		longHelp: "" +
 			"  Install chezmoi, run chezmoi init --apply, and optionally execute your shell\n" +
-			"  in Docker https://docker.com/ containers.",
+			"  in Docker containers.",
 		example: "" +
 			"  chezmoi docker exec $CONTAINER_ID $YOUR_GITHUB_USERNAME\n" +
 			"  chezmoi docker run -p apk alpine:latest $YOUR_GITHUB_USERNAME",
@@ -409,7 +408,7 @@ var helps = map[string]*help{
 			"  chezmoi execute-template '{{ .chezmoi.os }}' / '{{ .chezmoi.arch }}'\n" +
 			"  echo '{{ .chezmoi | toJson }}' | chezmoi execute-template\n" +
 			"  chezmoi execute-template --init --promptString email=me@home.org < ~/.\n" +
-			"local/share/chezmoi/.chezmoi.toml.tmpl",
+			"  local/share/chezmoi/.chezmoi.toml.tmpl",
 		longFlags: set.Of(
 			"file",
 			"init",
@@ -441,7 +440,7 @@ var helps = map[string]*help{
 			"  Generates output for use with chezmoi. The currently supported outputs are:\n" +
 			"\n" +
 			"   Output                | Description\n" +
-			"  -----------------------|--------------------------------------------------\n" +
+			"  -----------------------|----------------------------------------------------\n" +
 			"   git-commit-message    | A git commit message, describing the changes to\n" +
 			"                         | the source directory.\n" +
 			"   install.sh            | An install script, suitable for use with GitHub\n" +
@@ -494,10 +493,10 @@ var helps = map[string]*help{
 			"  tar.zst, and zip.",
 		example: "" +
 			"  curl -s -L -o ${TMPDIR}/oh-my-zsh-master.tar.gz https://github.\n" +
-			"com/ohmyzsh/ohmyzsh/archive/master.tar.gz\n" +
+			"  com/ohmyzsh/ohmyzsh/archive/master.tar.gz\n" +
 			"  mkdir -p $(chezmoi source-path)/dot_oh-my-zsh\n" +
 			"  chezmoi import --strip-components 1 --destination ~/.oh-my-zsh ${TMPDIR}/oh-\n" +
-			"my-zsh-master.tar.gz",
+			"  my-zsh-master.tar.gz",
 		longFlags: set.Of(
 			"destination",
 			"exact",
@@ -520,35 +519,34 @@ var helps = map[string]*help{
 			"  following order:\n" +
 			"\n" +
 			"  1. The source directory is initialized. If chezmoi does not detect a Git\n" +
-			"  repository in the source directory, chezmoi will clone the provided repo\n" +
-			"  into the source directory. If no repo is provided, chezmoi will initialize\n" +
-			"  a new Git repository.\n" +
+			"     repository in the source directory, chezmoi will clone the provided repo\n" +
+			"     into the source directory. If no repo is provided, chezmoi will\n" +
+			"     initialize a new Git repository.\n" +
 			"  2. If the initialized source directory contains a .chezmoi.$FORMAT.tmpl\n" +
-			"  file,\n" +
-			"  a new configuration file will be created using that file as a template.\n" +
+			"     file, a new configuration file will be created using that file as a\n" +
+			"     template.\n" +
 			"  3. If the --apply flag is provided, chezmoi apply is run.\n" +
 			"  4. If the --purge flag is provided, chezmoi will remove the source, config,\n" +
-			"  and cache directories.\n" +
+			"     and cache directories.\n" +
 			"  5. If the --purge-binary is passed, chezmoi will attempt to remove its own\n" +
-			"  binary.\n" +
+			"     binary.\n" +
 			"\n" +
 			"  By default, if repo is given, chezmoi will guess the full git repo URL,\n" +
 			"  using HTTPS by default, or SSH if the --ssh option is specified, according\n" +
-			"  to\n" +
-			"  the following patterns:\n" +
+			"  to the following patterns:\n" +
 			"\n" +
-			"   Pattern          | HTTPS Repo                | SSH repo\n" +
-			"  ------------------|---------------------------|---------------------------\n" +
-			"   user             | https://user@github.com/u | git@github.com:user/dotfi\n" +
-			"                    | ser/dotfiles.git          | les.git\n" +
-			"   user/repo        | https://user@github.com/u | git@github.com:user/repo.\n" +
-			"                    | ser/repo.git              | git\n" +
-			"   site/user/repo   | https://user@site/user/re | git@site:user/repo.git\n" +
-			"                    | po.git                    |\n" +
-			"   sr.ht/~user      | https://user@git.sr.ht/~u | git@git.sr.ht:~user/dotfi\n" +
-			"                    | ser/dotfiles              | les.git\n" +
-			"   sr.ht/~user/repo | https://user@git.sr.ht/~u | git@git.sr.ht:~user/repo.\n" +
-			"                    | ser/repo                  | git\n" +
+			"   Pattern          | HTTPS Repo                 | SSH repo\n" +
+			"  ------------------|----------------------------|----------------------------\n" +
+			"   user             | https://user@github.com/us | git@github.com:user/dotfil\n" +
+			"                    | er/dotfiles.git            | es.git\n" +
+			"   user/repo        | https://user@github.com/us | git@github.com:user/repo.g\n" +
+			"                    | er/repo.git                | it\n" +
+			"   site/user/repo   | https://user@site/user/rep | git@site:user/repo.git\n" +
+			"                    | o.git                      |\n" +
+			"   sr.ht/~user      | https://user@git.sr.ht/~us | git@git.sr.ht:~user/dotfil\n" +
+			"                    | er/dotfiles                | es.git\n" +
+			"   sr.ht/~user/repo | https://user@git.sr.ht/~us | git@git.sr.ht:~user/repo.g\n" +
+			"                    | er/repo                    | it\n" +
 			"\n" +
 			"  To disable git repo URL guessing, pass the --guess-repo-url=false option.",
 		example: "" +
@@ -779,13 +777,13 @@ var helps = map[string]*help{
 			"  difference between the actual state and the target state, and what effect\n" +
 			"  running chezmoi apply will have.\n" +
 			"\n" +
-			"   Character    | Meaning     | First column       | Second column\n" +
-			"  --------------|-------------|--------------------|------------------------\n" +
-			"   Space        | No change   | No change          | No change\n" +
-			"   A            | Added       | Entry was created  | Entry will be created\n" +
-			"   D            | Deleted     | Entry was deleted  | Entry will be deleted\n" +
-			"   M            | Modified    | Entry was modified | Entry will be modified\n" +
-			"   R            | Run         | Not applicable     | Script will be run",
+			"   Character     | Meaning      | First column       | Second column\n" +
+			"  ---------------|--------------|--------------------|------------------------\n" +
+			"   Space         | No change    | No change          | No change\n" +
+			"   A             | Added        | Entry was created  | Entry will be created\n" +
+			"   D             | Deleted      | Entry was deleted  | Entry will be deleted\n" +
+			"   M             | Modified     | Entry was modified | Entry will be modified\n" +
+			"   R             | Run          | Not applicable     | Script will be run",
 		example: "" +
 			"  chezmoi status",
 		longFlags: set.Of(
@@ -845,8 +843,8 @@ var helps = map[string]*help{
 			"  Pull changes from the source repo and apply any changes.\n" +
 			"\n" +
 			"  If update.command is set then chezmoi will run update.command with\n" +
-			"  update.args in the working tree. Otherwise, chezmoi will run git pull --\n" +
-			"  autostash --rebase [--recurse-submodules] , using chezmoi's builtin git if\n" +
+			"  update.args in the working tree. Otherwise, chezmoi will run git pull\n" +
+			"  --autostash --rebase [--recurse-submodules] , using chezmoi's builtin git if\n" +
 			"  useBuiltinGit is true or if git.command cannot be found in $PATH.",
 		example: "" +
 			"  chezmoi update",
