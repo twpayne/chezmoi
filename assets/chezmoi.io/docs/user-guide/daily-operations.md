@@ -203,7 +203,7 @@ sequenceDiagram
     R->>H: chezmoi init --one-shot $YOUR_GITHUB_USERNAME
 ```
 
-[faq-edit]: /user-guide/frequently-asked-questions/usage.md#how-do-i-edit-my-dotfiles-with-chezmoi
+[faq-edit]: /faq/index.md#how-do-i-edit-my-dotfiles-with-chezmoi
 [apply-command]: /reference/commands/apply.md
 [edit-command]: /reference/commands/edit.md
 [init-command]: /reference/commands/init.md

@@ -230,7 +230,7 @@ from your password manager. Read the [user guide][user-guide] to explore and see
 [articles]: /links/articles.md
 [bitbucket]: https://bitbucket.org
 [concepts]: /reference/concepts.md
-[faq-edit]: /user-guide/frequently-asked-questions/usage.md#how-do-i-edit-my-dotfiles-with-chezmoi
+[faq-edit]: /faq/index.md#how-do-i-edit-my-dotfiles-with-chezmoi
 [gitlab]: https://gitlab.com
 [install]: /install.md
 [new-repo]: https://github.com/new

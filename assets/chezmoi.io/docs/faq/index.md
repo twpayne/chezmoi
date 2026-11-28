@@ -1,4 +1,4 @@
-# Usage
+# Frequently asked questions
 
 ## How do I edit my dotfiles with chezmoi?
 
