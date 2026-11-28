@@ -345,6 +345,10 @@ jobs:
         CHEZMOI_GITHUB_TOKEN: ${{ secrets.CHEZMOI_GITHUB_TOKEN }}
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         PYTHONDONTWRITEBYTECODE: 1
+    - name: markdownlint-cli2-action
+      uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7   # v25.1.0
+      with:
+        config: .config/markdownlint-cli2.yaml
     - name: compute-docs-digest
       if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       run: echo "${{ hashFiles('assets/chezmoi.io/site/**') }}" > assets/chezmoi.io/digest.txt

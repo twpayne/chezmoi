@@ -28,7 +28,7 @@ data the item holds. For example:
 The contents of attachments are available using the
 [`protonPassAttachment`][protonpassattachment] template function, for example:
 
-```
+```text
 {{ protonPassAttachment "$SHARE_ID" "$ITEM_ID" "$ATTACHMENT_ID" }}
 ```
 
