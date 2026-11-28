@@ -6,6 +6,7 @@ GOARCH?=${HOST_GOARCH}
 GOLANGCI_LINT_VERSION=$(shell awk '/GOLANGCI_LINT_VERSION:/ { print $$2 }' .github/workflows/versions.yml)
 GOLANGCI_LINT_BASENAME=golangci-lint-${GOLANGCI_LINT_VERSION}-${HOST_GOOS}-${HOST_GOARCH}
 GORELEASER_VERSION=$(shell awk '/GORELEASER_VERSION:/ { print $$2 }' .github/workflows/versions.yml)
+MARKDOWN_CLI2_VERSION=$(shell awk '/MARKDOWN_CLI2_VERSION:/ { print $$2 }' .github/workflows/versions.yml)
 ifeq ($(HOST_GOOS),darwin)
 	GORELEASER_BASENAME=goreleaser_Darwin_$(shell echo ${HOST_GOARCH} | sed 's/amd64/x86_64/')
 else
@@ -130,7 +131,7 @@ lint: ensure-golangci-lint shellcheck
 
 .PHONY: lint-markdown
 lint-markdown:
-	markdownlint-cli2 --config .config/markdownlint-cli2.yaml
+	docker run -v ${PWD}:/workdir davidanson/markdownlint-cli2:v${MARKDOWN_CLI2_VERSION} --config .config/markdownlint-cli2.yaml
 
 .PHONY: format
 format: ensure-golangci-lint

@@ -15,6 +15,8 @@ on:
         value: ${{ jobs.build.outputs.golangci-lint-version }}
       goreleaser-version:
         value: ${{ jobs.build.outputs.goreleaser-version }}
+      markdown-cli2-version:
+        value: ${{ jobs.build.outputs.markdown-cli2-version }}
       python-version:
         value: ${{ jobs.build.outputs.python-version }}
       rage-version:
@@ -30,6 +32,7 @@ env:
   GO_VERSION: 1.27.4 # https://go.dev/doc/devel/release
   GOLANGCI_LINT_VERSION: 2.15.0 # https://github.com/golangci/golangci-lint/releases
   GORELEASER_VERSION: 2.20.3 # https://github.com/goreleaser/goreleaser/releases
+  MARKDOWN_CLI2_VERSION: 0.24.2 # https://github.com/DavidAnson/markdownlint-cli2/tags
   PYTHON_VERSION: '3.14' # https://www.python.org/downloads/
   RAGE_VERSION: 0.12.1 # https://github.com/str4d/rage/releases
   SYFT_VERSION: 1.57.2 # https://github.com/anchore/syft/releases
@@ -44,6 +47,7 @@ jobs:
       go-version: ${{ steps.set.outputs.go-version }}
       golangci-lint-version: ${{ steps.set.outputs.golangci-lint-version }}
       goreleaser-version: ${{ steps.set.outputs.goreleaser-version }}
+      markdown-cli2-version: ${{ steps.set.outputs.markdown-cli2-version }}
       python-version: ${{ steps.set.outputs.python-version }}
       rage-version: ${{ steps.set.outputs.rage-version }}
       syft-version: ${{ steps.set.outputs.syft-version }}
@@ -59,6 +63,7 @@ jobs:
         go-version=${{ env.GO_VERSION }}
         golangci-lint-version=${{ env.GOLANGCI_LINT_VERSION }}
         goreleaser-version=${{ env.GORELEASER_VERSION }}
+        markdown-cli2-version=${{ env.MARKDOWN_CLI2_VERSION }}
         python-version=${{ env.PYTHON_VERSION }}
         rage-version=${{ env.RAGE_VERSION }}
         syft-version=${{ env.SYFT_VERSION }}

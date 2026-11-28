@@ -38,7 +38,7 @@ secret][secret].
 Snapcraft store credentials periodically expire. This is visible in the release
 GitHub Action reporting:
 
-```
+```text
 Run snapcraft whoami
 Store operation failed:
 - macaroon-authorization-required: The request is missing an Authorization header field containing a valid macaroon
