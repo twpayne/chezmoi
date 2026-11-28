@@ -16,7 +16,7 @@ Set the destination (in the source state) where the archive will be imported.
 
 ### `--exact`
 
-Set the `exact` attribute on all imported directories.
+Set the `exact_` attribute on all imported directories.
 
 ### `-r`, `--remove-destination`
 

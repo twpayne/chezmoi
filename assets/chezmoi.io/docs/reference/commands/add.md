@@ -13,11 +13,9 @@ values from the `data` section of the config file with their respective config
 names as a template string. Longer substitutions occur before shorter ones.
 This implies the `--template` option.
 
-!!! warning
-
-    `--autotemplate` uses a greedy algorithm which occasionally generates
-    templates with unwanted variable substitutions. Carefully review any
-    templates it generates.
+`--autotemplate` uses a greedy algorithm which occasionally generates templates
+with unwanted variable substitutions. Carefully review any templates it
+generates.
 
 ### `--create`
 
@@ -38,13 +36,13 @@ Encrypt files using the defined encryption method.
 
 ### `--exact`
 
-Set the `exact` attribute on added directories.
+Set the `exact_` attribute on added directories.
 
-!!! warning
-
-    Directories with the `exact` attributes are statefully synced between target and source directories.
-    When running `re-add`, any files deleted from the `exact` target directory will be removed from the source directory.
-    Likewise, any files added to the `exact` target directory, will be added to the source directory
+Directories with the `exact_` attributes are statefully synced between target
+and source directories. When running `re-add`, any files deleted from the
+`exact_` target directory will be removed from the source directory. Likewise,
+any files added to the `exact_` target directory, will be added to the source
+directory
 
 ### `--follow`
 
@@ -119,36 +117,34 @@ chezmoi add ~/.oh-my-zsh --exact --recursive
     implicitly created by an [external][external]. See [issue #1574][issue-1574]
     for details.
 
-!!! warning
+`chezmoi add --exact --recursive DIR` works in predictable but surprising ways
+and its use is not recommended for nested directories without taking
+precautions.
 
-    `chezmoi add --exact --recursive DIR` works in predictable but surprising
-    ways and its use is not recommended for nested directories without taking
-    precautions.
+If you have not previously added any files from `~/.config` to chezmoi and run
+`chezmoi add --exact --recursive ~/.config/nvim`, chezmoi will consider all
+files under `~/.config` to be managed, and any file *not* in `~/.config/nvim`
+will be removed on your next `chezmoi apply`. This is because `~/.config/nvim`
+is added as:
 
-    If you have not previously added any files from `~/.config` to chezmoi and
-    run `chezmoi add --exact --recursive ~/.config/nvim`, chezmoi will consider
-    all files under `~/.config` to be managed, and any file *not* in
-    `~/.config/nvim` will be removed on your next `chezmoi apply`. This is
-    because `~/.config/nvim` is added as:
+```text
+exact_dot_config/
+    exact_nvim/
+      exact_lua/
+        …
+      …
+```
 
-    ```text
-    exact_dot_config/
-        exact_nvim/
-          exact_lua/
-            …
-          …
-    ```
+To prevent this, add a `.keep` file *first* before adding the subdirectory
+recursively.
 
-    To prevent this, add a `.keep` file *first* before adding the subdirectory
-    recursively.
+```sh
+touch ~/.config/.keep
+chezmoi add ~/.config/.keep
+chezmoi add --recursive --exact ~/.config/nvim
+```
 
-    ```sh
-    touch ~/.config/.keep
-    chezmoi add ~/.config/.keep
-    chezmoi add --recursive --exact ~/.config/nvim
-    ```
-
-    See [issue #4223][issue-4223] for details.
+See [issue #4223][issue-4223] for details.
 
 [external]: /reference/special-files/chezmoiexternal-format.md
 [issue-1574]: https://github.com/twpayne/chezmoi/issues/1574

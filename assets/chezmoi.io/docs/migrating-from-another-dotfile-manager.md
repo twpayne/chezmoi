@@ -18,4 +18,3 @@ symlink with the file contents.
 
 [add-command]: /reference/commands/add.md
 [apply-command]: /reference/commands/apply.md
-

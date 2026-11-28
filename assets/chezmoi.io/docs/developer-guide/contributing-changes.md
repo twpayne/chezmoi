@@ -1,12 +1,6 @@
 # Contributing changes
 
-!!! warning
-
-    chezmoi has a strict zero-tolerance policy on LLM contributions. If you use
-    an LLM (Large Language Model, like ChatGPT, Claude, Gemini, GitHub Copilot,
-    or Llama) to make any kind of contribution then you will immediately be
-    banned without recourse. See [`CODE_OF_CONDUCT.md`][coc] for more
-    information.
+--8<-- "llm-warning.md"
 
 Bug reports, bug fixes, and documentation improvements are always welcome.
 Please [open an issue][issue] or [create a pull request][pr] with your report,
@@ -25,11 +19,11 @@ specification][commits].
 
 Four commit message prefixes are permitted:
 
-  * `feat:` for extending an existing user-visible feature or adding a new feature
-  * `fix:` for user-visible bug fixes in chezmoi code
-  * `docs:` for adding to or updating the documentation
-  * `chore:` for user-irrelevant changes, e.g. fixing a typo, improving test/CI
-    infrastructure, or updating dependencies
+* `feat:` for extending an existing user-visible feature or adding a new feature
+* `fix:` for user-visible bug fixes in chezmoi code
+* `docs:` for adding to or updating the documentation
+* `chore:` for user-irrelevant changes, e.g. fixing a typo, improving test/CI
+  infrastructure, or updating dependencies
 
 Commit message scopes are not allowed (e.g. `feat(cmd):` is invalid), and the
 first letter after the prefix must be uppercase.
@@ -82,5 +76,4 @@ that:
 [commits]: https://www.conventionalcommits.org/en/v1.0.0/
 [history]: https://github.com/twpayne/chezmoi/commits/master/
 [website]: /developer-guide/website.md
-[coc]: https://github.com/twpayne/chezmoi/blob/master/.github/CODE_OF_CONDUCT.md
 [release-history-generator]: https://github.com/twpayne/chezmoi/blob/master/assets/chezmoi.io/docs/reference/release-history.md.tmpl

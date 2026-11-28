@@ -29,8 +29,6 @@ example, using a `run_before_` script to update files in the source or
 destination states violates the assumption that the source and destination
 states do not change while chezmoi is running.
 
-!!! note
-
-    External sources are updated during the update phase; it is inadvisable for
-    a `run_before_` script to depend on an external applied *during* the update
-    phase. `run_after_` scripts may freely depend on externals.
+External sources are updated during the update phase; it is inadvisable for a
+`run_before_` script to depend on an external applied *during* the update phase.
+`run_after_` scripts may freely depend on externals.

@@ -14,10 +14,8 @@ executed. Exercise caution when using it in your templates.
 The return value of the first successful call to `findExecutable` is cached, and
 future calls to `findExecutable` with the same parameters will return this path.
 
-!!! info
-
-    On Windows, the resulting path will contain the first found executable
-    extension as identified by the environment variable `%PathExt%`.
+On Windows, the resulting path will contain the first found executable extension
+as identified by the environment variable `%PathExt%`.
 
 !!! example
 

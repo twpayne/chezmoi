@@ -3,7 +3,7 @@
 The `pass` template functions return passwords stored in [pass][pass] using the
 pass CLI (`pass`).
 
-!!! hint
+!!! tip "Using a pass-compatible password manager"
 
     To use a pass-compatible password manager like [passage][passage], set
     `pass.command` to the name of the binary and use chezmoi's `pass*` template

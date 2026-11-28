@@ -263,7 +263,7 @@ multiple externals into one target directory in one chezmoiexternal file.
 
 !!! info
 
-    Externals may be set up with a private Git repository. This must be done
+    Externals may be set up with a private git repository. This must be done
     with an SSH URL. The SSH key should be configured in a `before_` script;
     and possible errors can be avoided by using [`stat`][stat]:
 
@@ -307,4 +307,3 @@ multiple externals into one target directory in one chezmoiexternal file.
 [appledouble]: https://en.wikipedia.org/wiki/AppleSingle_and_AppleDouble_formats
 [stat]: /reference/templates/functions/stat.md
 [apply-command]: /reference/commands/apply.md
-

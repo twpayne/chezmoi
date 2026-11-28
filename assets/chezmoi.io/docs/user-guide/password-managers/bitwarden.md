@@ -23,7 +23,7 @@ bw unlock
 
 Set the `BW_SESSION` environment variable, as instructed.
 
-!!! tip "Bitwarden Session One-liner"
+!!! tip "Bitwarden session one-liner"
 
     The `BW_SESSION` value can be set directly. The exact combination differs
     based on whether you are currently logged into Bitwarden and how you log

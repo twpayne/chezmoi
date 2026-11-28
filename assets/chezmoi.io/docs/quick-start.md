@@ -39,7 +39,7 @@ chezmoi edit ~/.bashrc
 This will open `~/.local/share/chezmoi/dot_bashrc` in your `$EDITOR`. Make some
 changes and save the file.
 
-!!! hint
+!!! tip "Alternatives to `chezmoi edit`"
 
     You don't have to use `chezmoi edit` to edit your dotfiles. See [this FAQ
     entry][faq-edit] for more details.
@@ -78,7 +78,7 @@ git branch -M main
 git push -u origin main
 ```
 
-!!! hint
+!!! tip "Configuring automatic git adds, commits, and pushes"
 
     chezmoi can be configured to automatically [add, commit, and push][autogit]
     changes to your repo.
@@ -120,7 +120,7 @@ On a second machine, initialize chezmoi with your dotfiles repo:
 chezmoi init https://github.com/$YOUR_GITHUB_USERNAME/dotfiles.git
 ```
 
-!!! hint
+!!! tip "Using private GitHub repos"
 
     Private GitHub repos require other [authentication methods][private-auth]:
 
@@ -194,7 +194,7 @@ shortened to:
 chezmoi init --apply $YOUR_GITHUB_USERNAME
 ```
 
-!!! hint
+!!! tip "Using private GitHub repos"
 
     Private GitHub repos require other [authentication methods][private-auth]:
 

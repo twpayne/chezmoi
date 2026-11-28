@@ -11,7 +11,7 @@ The output from `bws secret get` is cached so calling `bitwardenSecrets`
 multiple times with the same *secret-id* and *access-token* will only invoke
 `bws secret get` once.
 
-!!!
+!!! example
 
     ```
     {{ (bitwardenSecrets "be8e0ad8-d545-4017-a55a-b02f014d4158").value }}

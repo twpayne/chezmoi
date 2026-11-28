@@ -13,10 +13,8 @@ Calls to `gitHubTags` are cached so calling `gitHubTags` with the same
     {{ (index (gitHubTags "docker/compose") 0).Name }}
     ```
 
-!!! note
-
-    The maximum number of items returned by `gitHubReleases` is determined by
-    default page size for the GitHub API.
+The maximum number of items returned by `gitHubReleases` is determined by
+default page size for the GitHub API.
 
 !!! warning
 

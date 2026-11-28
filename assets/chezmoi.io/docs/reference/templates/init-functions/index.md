@@ -7,4 +7,3 @@ them.
 
 [execute-template-command]: /reference/commands/execute-template.md
 [init-command]: /reference/commands/init.md
-

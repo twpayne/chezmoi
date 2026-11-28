@@ -36,6 +36,7 @@ chezmoi re-add --recursive=false ~/.config/git
 
 ## Notes
 
-!!! hint
+!!! tip "Re-adding a single file unconditionally"
 
-    If you want to re-add a single file unconditionally, use `chezmoi add --force` instead.
+    If you want to re-add a single file unconditionally, use
+    `chezmoi add --force` instead.

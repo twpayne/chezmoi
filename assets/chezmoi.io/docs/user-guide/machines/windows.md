@@ -29,11 +29,9 @@ if (-Not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
 }
 ```
 
-!!! tip
-
-    The example above uses `pwsh.exe` (PowerShell Core). If you don't have
-    PowerShell Core installed or prefer Windows PowerShell, change `pwsh.exe`
-    to `PowerShell.exe` in the `Start-Process` command.
+This example above uses `pwsh.exe` (PowerShell Core). If you don't have
+PowerShell Core installed or prefer Windows PowerShell, change `pwsh.exe` to
+`PowerShell.exe` in the `Start-Process` command.
 
 If you use [gsudo][gsudo], it has tips on writing [self-elevating scripts][ses].
 

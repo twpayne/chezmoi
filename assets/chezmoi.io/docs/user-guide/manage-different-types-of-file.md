@@ -51,7 +51,7 @@ standard input and chezmoi reads the target contents of the file from the
 script's standard output. This can be used to change parts of a file, for
 example using `sed`.
 
-!!! hint
+!!! tip "Modifying a temporary file"
 
     If you need random access to the file to modify it, then you can write
     standard input to a temporary file, modify the temporary file, and then
@@ -108,12 +108,11 @@ substituted with:
 current-context: {{ output "kubectl" "config" "current-context" | trim }}
 ```
 
-!!! hint
+!!! tip "Managing `.ini` files"
 
-    For managing ini files with a mix of settings and state (such as recently
-    used files or window positions), there is a third party tool called
-    `chezmoi_modify_manager` that builds upon `modify_` scripts. See
-    [related software][chezmoi_modify_manager] for more information.
+    For managing `.ini` files with a mix of settings and state (such as KDE
+    `.ini` files containing recently used files or window positions), consider
+    using [`chezmoi_modify_manager`][chezmoi_modify_manager].
 
 ## Manage a file's permissions, but not its contents
 
@@ -197,6 +196,6 @@ populating your `~/.ssh/authorized_keys`. Put the following in your
 {{ end -}}
 ```
 
-[chezmoi_modify_manager]: /links/related-software.md#vorpalblade/chezmoi_modify_manager
+[chezmoi_modify_manager]: https://github.com/VorpalBlade/chezmoi_modify_manager
 [add-command]: /reference/commands/add.md
 [apply-command]: /reference/commands/apply.md

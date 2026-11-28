@@ -68,7 +68,7 @@ merge:
 }
 ```
 
-!!! hint
+!!! tip "Writing `{{` and `}}` when using a config file template"
 
     If you generate your config file from a config file template, then you'll
     need to escape the `{{` and `}}`. That way your generated config file

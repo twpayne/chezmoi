@@ -2,39 +2,43 @@
 
 ## Editor integration
 
-### [`github.com/andre-kotake/nvim-chezmoi`](https://github.com/andre-kotake/nvim-chezmoi) { id="andre-kotake/nvim-chezmoi" }
+### VIM and Neovim
 
-A NeoVim plugin that integrates with chezmoi.
-
-### [`github.com/alker0/chezmoi.vim`](https://github.com/alker0/chezmoi.vim) { id="alker0/chezmoi.vim" }
+#### [`github.com/alker0/chezmoi.vim`](https://github.com/alker0/chezmoi.vim) { id="alker0/chezmoi.vim" }
 
 Intelligent VIM syntax highlighting when editing files in your source directory.
 Works with both `chezmoi edit` and editing files directly.
 
-### [`github.com/dirichy/vimoi.nvim`](https://github.com/dirichy/vimoi.nvim) { id="dirichy/vimoi.nvim" }
+#### [`github.com/andre-kotake/nvim-chezmoi`](https://github.com/andre-kotake/nvim-chezmoi) { id="andre-kotake/nvim-chezmoi" }
+
+A NeoVim plugin that integrates with chezmoi.
+
+#### [`github.com/dirichy/vimoi.nvim`](https://github.com/dirichy/vimoi.nvim) { id="dirichy/vimoi.nvim" }
 
 Edit chezmoi-managed files in Neovim with template-aware diff, preview and
 re-add.
 
-### [`github.com/tuh8888/chezmoi.el`](https://github.com/tuh8888/chezmoi.el) { id="tuh8888/chezmoi.el" }
+#### [`github.com/GianniBYoung/chezmoi-telescope.nvim`](https://github.com/GianniBYoung/chezmoi-telescope.nvim) { id="GianniBYoung/chezmoi-telescope.nvim" }
 
-Convenience functions for interacting with chezmoi in Emacs.
+Custom Telescope Picker for Chez Moi Managed Dot files.
 
-### [`github.com/Lilja/vim-chezmoi`](https://github.com/Lilja/vim-chezmoi) { id="lilja/vim-chezmoi" }
+#### [`github.com/Lilja/vim-chezmoi`](https://github.com/Lilja/vim-chezmoi) { id="lilja/vim-chezmoi" }
 
 A plugin for VIM to apply the dotfile you are editing on `:w`.
 
-### [`github.com/Lindydancer/tmpl-mode`](https://github.com/Lindydancer/tmpl-mode) { id="Lindydancer/tmpl-mode" }
-
-Emacs minor mode for "tmpl" template files.
-
-### [`github.com/xvzc/chezmoi.nvim`](https://github.com/xvzc/chezmoi.nvim) { id="xvzc/chezmoi.nvim" }
+#### [`github.com/xvzc/chezmoi.nvim`](https://github.com/xvzc/chezmoi.nvim) { id="xvzc/chezmoi.nvim" }
 
 Edit your chezmoi-managed files and automatically apply.
 
-### [`github.com/GianniBYoung/chezmoi-telescope.nvim`](https://github.com/GianniBYoung/chezmoi-telescope.nvim) { id="GianniBYoung/chezmoi-telescope.nvim" }
+### Emacs
 
-Custom Telescope Picker for Chez Moi Managed Dot files.
+#### [`github.com/Lindydancer/tmpl-mode`](https://github.com/Lindydancer/tmpl-mode) { id="Lindydancer/tmpl-mode" }
+
+Emacs minor mode for "tmpl" template files.
+
+#### [`github.com/tuh8888/chezmoi.el`](https://github.com/tuh8888/chezmoi.el) { id="tuh8888/chezmoi.el" }
+
+Convenience functions for interacting with chezmoi in Emacs.
 
 ## Frontends
 

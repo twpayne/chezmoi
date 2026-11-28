@@ -10,13 +10,9 @@ To build the website locally, Go 1.26 (or later) and [uv][uv] 0.5.0 (or later)
 must be installed. Python 3.14 (or later) is required, but may be installed with
 `uv`:
 
-!!! note ""
-
-    If Python 3.14 (or later) is not currently installed, install it with `uv`:
-
-    ```sh
-    uv python install 3.14
-    ```
+```sh
+uv python install 3.14
+```
 
 Install the dependencies (the `--frozen` is optional but recommended):
 

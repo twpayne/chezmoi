@@ -3,7 +3,7 @@
 SSH to *host*, install chezmoi, run `chezmoi init --apply *init-args*`, and
 executes your shell.
 
-!!! Warning
+!!! warning
 
     `ssh` is an potentially destructive command.
 

@@ -186,41 +186,32 @@ with a single command:
     iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '~/bin'"
     ```
 
-!!! hint
+!!! tip "Installing your existing dotfiles on a new machine"
 
     If you already have a dotfiles repo using chezmoi on GitHub at
-    `https://github.com/$GITHUB_USERNAME/dotfiles` then you can install
+    `https://github.com/$YOUR_GITHUB_USERNAME/dotfiles` then you can install
     chezmoi and your dotfiles with the single command:
 
     ```sh
-    sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply $GITHUB_USERNAME
+    sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply $YOUR_GITHUB_USERNAME
     ```
 
     Private GitHub repos require other [authentication methods][https-clone]:
 
     ```sh
-    sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply git@github.com:$GITHUB_USERNAME/dotfiles.git
+    sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply git@github.com:$YOUR_GITHUB_USERNAME/dotfiles.git
     ```
 
-!!! hint
+!!! tip "Install `chezmoi` in `~/.local/bin`"
 
-    If you want to install chezmoi in `./.local/bin` instead of `./bin` you can
+    If you want to install chezmoi in `~/.local/bin` instead of `./bin` you can
     use `https://get.chezmoi.io/lb` or `https://chezmoi.io/getlb` instead.
-
-!!! hint
-
-    To install the chezmoi binary in a different directory, use the `-b` option,
-    for example:
-
-    ```sh
-    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b $HOME/.local/bin
-    ```
-
-<a id="installation-path"></a>
 
 !!! important
 
-    The installer does not modify your `PATH`. To run chezmoi by name, ensure its installation directory is on your `PATH`. For example, if you installed to `$HOME/bin`, add this to your Bash or Zsh configuration:
+    The installer does not modify your `PATH`. To run chezmoi by name, ensure
+    its installation directory is on your `PATH`. For example, if you installed
+    to `$HOME/bin`, add this to your bash or zsh configuration:
 
     ```sh
     export PATH="$HOME/bin:$PATH"
