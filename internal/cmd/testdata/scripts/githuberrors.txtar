@@ -1,0 +1,4 @@
+# test that GitHub unauthorized errors include a hint of the access token env var
+env CHEZMOI_GITHUB_ACCESS_TOKEN=invalid
+! exec chezmoi execute-template '{{ gitHubTags "twpayne/chezmoi" }}'
+stderr 'possibly invalid \$CHEZMOI_GITHUB_ACCESS_TOKEN'
