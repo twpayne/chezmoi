@@ -278,8 +278,8 @@ func (c *Config) processExactDirs(
 		for entryRelPath, entry := range sourceStateEntries {
 			// Check if this entry is a direct child of the exact directory
 			if entryRelPath.Dir() == targetRelPath {
-				// Only count actual files in source
-				if _, ok := entry.(*chezmoi.SourceStateFile); ok {
+				// Only count actual non-external files in source
+				if _, ok := entry.(*chezmoi.SourceStateFile); ok && !entry.Origin().IsExternal() {
 					sourceFiles[entryRelPath.Base()] = entry
 				}
 			}
@@ -317,14 +317,15 @@ func (c *Config) processExactDirs(
 					// Do nothing, the file or directory is not in the source
 					// state and is being added.
 				case *chezmoi.SourceStateDir:
-					// Skip subdirectories that are themselves exact_
-					// directories. They will be processed separately in their
-					// own exact_ directory processing.
-					if sourceStateEntry.Attr().Exact {
+					// Skip subdirectories that are themselves exact_ or
+					// external directories. Exact directories will be processed
+					// separately in their own exact_ directory processing, and
+					// externals must never be added.
+					if sourceStateEntry.Attr().Exact || sourceStateEntry.Attr().External || sourceStateEntry.Origin().IsExternal() {
 						continue
 					}
 				case *chezmoi.SourceStateFile:
-					if sourceStateEntry.Attr().Template {
+					if sourceStateEntry.Attr().Template || sourceStateEntry.Origin().IsExternal() {
 						continue
 					}
 				default:

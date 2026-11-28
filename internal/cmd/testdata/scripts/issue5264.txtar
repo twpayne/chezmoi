@@ -1,0 +1,37 @@
+# test that chezmoi re-add in an exact directory does not add or remove external entries (#5264)
+exec chezmoi add $HOME${/}dir${/}regular
+exec chezmoi chattr exact $HOME${/}dir
+exists $CHEZMOISOURCEDIR/exact_dir/regular
+
+# before applying the external file, re-add must not remove .chezmoiexternal.toml
+exec chezmoi re-add
+exists $CHEZMOISOURCEDIR/.chezmoiexternal.toml
+
+# apply external file into the exact directory
+exec chezmoi apply
+cmp $HOME/dir/external_file golden/external_file
+
+# modify regular file and re-add it explicitly
+cp golden/regular_edited $HOME/dir/regular
+exec chezmoi re-add $HOME${/}dir${/}regular
+cmp $CHEZMOISOURCEDIR/exact_dir/regular golden/regular_edited
+! exists $CHEZMOISOURCEDIR/exact_dir/external_file
+
+# re-add with no arguments must also leave external_file out of exact_dir
+exec chezmoi re-add
+! exists $CHEZMOISOURCEDIR/exact_dir/external_file
+exec chezmoi status
+! stdout .
+
+-- golden/external_file --
+external content
+-- golden/regular_edited --
+regular edited
+-- home/user/.local/share/chezmoi/.chezmoiexternal.toml --
+["dir/external_file"]
+    type = "file"
+    url = "file://{{ .chezmoi.homeDir }}/.local/share/external_source.txt"
+-- home/user/.local/share/external_source.txt --
+external content
+-- home/user/dir/regular --
+regular content
