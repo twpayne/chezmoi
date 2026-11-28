@@ -96,7 +96,7 @@ jobs:
         sh -c "$(curl -fsLS https://raw.githubusercontent.com/twpayne/chezmoi/${SHA}/assets/scripts/install.sh)" -- -d
         ${BINARY} --version
   test-install-ps1:
-    permissions:
+    permissions: {}
     if: ${{ needs.changes.outputs.ps1 == 'true' }}
     strategy:
       matrix:
