@@ -79,7 +79,7 @@ func (c *Config) gitHubKeysTemplateFunc(user string) []*github.Key {
 		PerPage: 100,
 	}
 	for {
-		keys, resp := mustValues(gitHubClient.Users.ListKeys(ctx, user, opts))
+		keys, resp := mustGitHubValues(gitHubClient.Users.ListKeys(ctx, user, opts))
 		allKeys = append(allKeys, keys...)
 		if resp.NextPage == 0 {
 			break
@@ -113,12 +113,12 @@ func (c *Config) githubMatchingReleaseAssetURL(release *github.RepositoryRelease
 }
 
 func (c *Config) gitHubLatestReleaseAssetURLTemplateFunc(ownerRepo, pattern string) string {
-	release := mustValue(c.gitHubLatestRelease(ownerRepo))
+	release := mustGitHubValue(c.gitHubLatestRelease(ownerRepo))
 	return c.githubMatchingReleaseAssetURL(release, pattern)
 }
 
 func (c *Config) gitHubReleaseAssetURLTemplateFunc(ownerRepo, version, pattern string) string {
-	release := mustValue(c.gitHubRelease(ownerRepo, version))
+	release := mustGitHubValue(c.gitHubRelease(ownerRepo, version))
 	return c.githubMatchingReleaseAssetURL(release, pattern)
 }
 
@@ -243,15 +243,15 @@ func (c *Config) gitHubLatestRelease(ownerRepo string) (*github.RepositoryReleas
 }
 
 func (c *Config) gitHubLatestReleaseTemplateFunc(ownerRepo string) *github.RepositoryRelease {
-	return mustValue(c.gitHubLatestRelease(ownerRepo))
+	return mustGitHubValue(c.gitHubLatestRelease(ownerRepo))
 }
 
 func (c *Config) gitHubReleaseTemplateFunc(ownerRepo, version string) *github.RepositoryRelease {
-	return mustValue(c.gitHubRelease(ownerRepo, version))
+	return mustGitHubValue(c.gitHubRelease(ownerRepo, version))
 }
 
 func (c *Config) gitHubLatestTagTemplateFunc(ownerRepo string) *github.RepositoryTag {
-	tags := mustValue(c.getGitHubTags(ownerRepo))
+	tags := mustGitHubValue(c.getGitHubTags(ownerRepo))
 
 	if len(tags) > 0 {
 		return tags[0]
@@ -288,7 +288,7 @@ func (c *Config) gitHubReleasesTemplateFunc(ownerRepo string) []*github.Reposito
 	defer cancel()
 
 	gitHubClient := mustValue(c.getGitHubClient(ctx))
-	releases, _ := mustValues(gitHubClient.Repositories.ListReleases(ctx, owner, repo, nil))
+	releases, _ := mustGitHubValues(gitHubClient.Repositories.ListReleases(ctx, owner, repo, nil))
 
 	must(chezmoi.PersistentStateSet(c.persistentState, gitHubReleasesStateBucket, gitHubReleasesKey, &gitHubReleasesState{
 		RequestedAt: now,
@@ -307,7 +307,7 @@ func (c *Config) gitHubReleasesTemplateFunc(ownerRepo string) []*github.Reposito
 }
 
 func (c *Config) gitHubTagsTemplateFunc(ownerRepo string) []*github.RepositoryTag {
-	return mustValue(c.getGitHubTags(ownerRepo))
+	return mustGitHubValue(c.getGitHubTags(ownerRepo))
 }
 
 func (c *Config) getGitHubTags(ownerRepo string) ([]*github.RepositoryTag, error) {
@@ -385,4 +385,22 @@ func gitHubSplitOwnerRepo(ownerRepo string) (owner, repo string, err error) {
 		return "", "", fmt.Errorf("%s: not an owner/repo", ownerRepo)
 	}
 	return owner, repo, nil
+}
+
+// mustGitHubValue returns value if err is nil. Otherwise, it panics with a
+// possibly-annotated GitHub error.
+func mustGitHubValue[T any](value T, err error) T {
+	if err != nil {
+		panic(chezmoi.AnnotateGitHubError(err))
+	}
+	return value
+}
+
+// mustGitHubValues returns value1 and value2 if err is nil. Otherwise, it
+// panics with a possibly-annotated GitHub error.
+func mustGitHubValues[T1, T2 any](value1 T1, value2 T2, err error) (T1, T2) {
+	if err != nil {
+		panic(chezmoi.AnnotateGitHubError(err))
+	}
+	return value1, value2
 }
