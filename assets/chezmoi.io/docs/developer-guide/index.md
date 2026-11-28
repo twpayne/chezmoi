@@ -1,11 +1,6 @@
 # Developer guide
 
-!!! warning
-
-    If you use an LLM (Large Language Model, like ChatGPT, Claude, Gemini,
-    GitHub Copilot, or Llama) to make any kind of contribution then you will
-    immediately be banned without recourse. See [`CODE_OF_CONDUCT.md`][coc]
-    for more information.
+--8<-- "llm-warning.md"
 
 chezmoi is written in [Go][go] and development happens on [GitHub][github].
 chezmoi is a standard Go project, using standard Go tooling. chezmoi requires
@@ -54,7 +49,7 @@ Test building chezmoi for all architectures:
 make test-release
 ```
 
-!!! hint
+!!! tip "Developing with the fish shell"
 
     If you use `fish` as your primary shell, you may get warnings from Fish
     during tests:

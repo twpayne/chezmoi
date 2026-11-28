@@ -32,10 +32,8 @@ encryption = "age"
 ```
 <!-- /example-formats -->
 
-!!! note
-
-    Make sure `encryption` is added to the top level section at the beginning of
-    the config, before any other sections.
+Make sure `encryption` is added to the top level section at the beginning of the
+config, before any other sections.
 
 ## Symmetric encryption
 
@@ -74,25 +72,23 @@ diff`][diff-command], or [`chezmoi status`][status-command].
 chezmoi has builtin support for age encryption which is automatically used if
 the `age` command is not found in `$PATH`.
 
-!!! info
+The builtin age encryption does not support passphrases, symmetric encryption,
+or SSH keys.
 
-    The builtin age encryption does not support passphrases, symmetric
-    encryption, or SSH keys.
+Passphrases are not supported because chezmoi needs to decrypt files regularly,
+e.g. when running a `chezmoi diff` or a `chezmoi status` command, not just when
+running `chezmoi apply`. Prompting for a passphrase each time would quickly
+become tiresome.
 
-    Passphrases are not supported because chezmoi needs to decrypt files
-    regularly, e.g. when running a `chezmoi diff` or a `chezmoi status`
-    command, not just when running `chezmoi apply`. Prompting for a passphrase
-    each time would quickly become tiresome.
+Symmetric encryption may be supported in the future. Please [open an
+issue][issue] if you want this.
 
-    Symmetric encryption may be supported in the future. Please [open an
-    issue][issue] if you want this.
+SSH keys are not supported as the [age documentation explicitly recommends not
+using them][nossh]:
 
-    SSH keys are not supported as the [age documentation explicitly recommends
-    not using them][nossh]:
-
-    > When integrating age into a new system, it's recommended that you only
-    > support X25519 keys, and not SSH keys. The latter are supported for
-    > manual encryption operations.
+> When integrating age into a new system, it's recommended that you only support
+> X25519 keys, and not SSH keys. The latter are supported for manual encryption
+> operations.
 
 [age]: https://age-encryption.org/
 [issue]: https://github.com/twpayne/chezmoi/issues/new?assignees=&labels=enhancement&template=02_feature_request.md&title=

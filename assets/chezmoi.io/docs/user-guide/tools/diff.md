@@ -16,7 +16,7 @@ target state respectively. For example, to use [meld][meld], specify:
 ```
 <!-- /example-formats -->
 
-!!! hint
+!!! tip "Writing `{{` and `}}` when using a config file template"
 
     If you generate your config file from a config file template, then you'll
     need to escape the `{{` and `}}` as `{{ "{{" }}` and `{{ "}}" }}`. That way

@@ -459,7 +459,9 @@ var helps = map[string]*help{
 	},
 	"git": {
 		longHelp: "" +
-			"  Run git args in the working tree (typically the source directory).",
+			"  Run git args in the working tree (typically the source directory).\n" +
+			"\n" +
+			"  Flags in args must occur after -- to prevent chezmoi from interpreting them.",
 		example: "" +
 			"  chezmoi git add .\n" +
 			"  chezmoi git add dot_gitconfig\n" +

@@ -11,7 +11,7 @@ source directory corresponding to *path*.
 The shell will have various `CHEZMOI*` environment variables set, as for
 scripts.
 
-!!! hint
+!!! tip "Changing the directory of the current shell"
 
     This does not change the current directory of the current shell. To do
     that, instead use:

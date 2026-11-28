@@ -21,9 +21,7 @@ chezmoi executes templates using `text/template`'s `missingkey=error` option,
 which means that misspelled or missing keys will raise an error. This can be
 overridden by setting a list of options in the configuration file.
 
-!!! hint
-
-    For a full list of template options, see [`Template.Option`][option].
+For a full list of template options, see [`Template.Option`][option].
 
 !!! example
 

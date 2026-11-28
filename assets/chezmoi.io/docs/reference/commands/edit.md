@@ -13,11 +13,14 @@ editor with filenames which match the target filename, unless the
 `--hardlink=false` command line flag is set. Templates preserve their `.tmpl`
 extension so editors can highlight them as templates.
 
-!!! hint
+!!! tip "Editor integration"
 
-    Depending on your editor, you can set the format of a file in the file itself
-    using a [modeline][modelines]. This can be useful if you want to syntax
-    highlight a template as a different format.
+    There are many [editor plugins][editor-plugins] that assist with syntax
+    highlighting, templates, apply-on-save, and more.
+
+    Depending on your editor, you can set the format of a file in the file
+    itself using a [modeline][modelines]. This can be useful if you want to
+    syntax highlight a template as a different format.
 
 ## Flags
 
@@ -36,7 +39,7 @@ Invoke the editor with a hard link to the source file with a name matching the
 target filename. This can help the editor determine the type of the file
 correctly. This is the default.
 
-!!! hint
+!!! note
 
     Creating hardlinks is not possible between different filesystems. Hence,
     if your [`tempDir`][tempdir] resides on a different filesystem (e.g. a
@@ -78,6 +81,7 @@ Automatically apply changes when files are saved, with the following limitations
   chezmoi edit
   ```
 
+[editor-plugins]: /links/related-software.md#editor-integration
 [fsnotify]: https://github.com/fsnotify/fsnotify
 [modelines]: https://vimhelp.org/options.txt.html#auto-setting
 [tempdir]: /reference/configuration-file/variables.md#tempdir

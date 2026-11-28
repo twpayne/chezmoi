@@ -240,4 +240,4 @@ If you want to use templates within your templates, then, instead, create:
 [debugging]: /user-guide/templating.md#testing-templates
 [go-template-actions]: https://pkg.go.dev/text/template#hdr-Actions
 [passman]: /user-guide/password-managers/index.md
-[edit-template-command]: /reference/commands/edit-template.md
+[execute-template-command]: /reference/commands/execute-template.md

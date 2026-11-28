@@ -41,11 +41,9 @@ macOS, Linux and Windows.
 {{- end }}
 ```
 
-!!! note
-
-    The Windows examples above use `pwsh.exe` (PowerShell Core). If you don't have
-    PowerShell Core installed, you can use `powershell.exe` instead (the built-in
-    Windows PowerShell).
+The Windows examples above use `pwsh.exe` (PowerShell Core). If you don't have
+PowerShell Core installed, you can use `powershell.exe` instead (the built-in
+Windows PowerShell).
 
 !!! example
 

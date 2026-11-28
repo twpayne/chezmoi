@@ -74,7 +74,7 @@ When using Oh My Zsh, make sure you disable built-in auto-updates by setting
 `~/.oh-my-zsh` directory to drift out of sync with chezmoi's source state. To
 update Oh My Zsh and its plugins, refresh the downloaded archives.
 
-!!! note
+!!! tip "Handling caches in external directories"
 
     If your external dependency target directory can contain cache files that
     are added during normal use, chezmoi will report that files have changed on
@@ -252,7 +252,7 @@ pull`) by passing the `--refresh-externals`/`-R` flag to `chezmoi apply`.
     The contents of `git-repo` externals will not be manifested in commands like
     `chezmoi diff` or `chezmoi dump`, and will be listed by `chezmoi unmanaged`.
 
-!!! hint
+!!! tip "Managing extra files in `git-repo` externals"
 
     If you need to manage extra files in a `git-repo` external, use an `archive`
     external instead with the URL pointing to an archive of the git repo's

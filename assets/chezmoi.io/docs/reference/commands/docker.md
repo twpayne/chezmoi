@@ -2,7 +2,7 @@
 
 <!-- markdownlint-disable no-duplicate-heading -->
 
-!!! Hint
+!!! tip "Using podman instead of docker"
 
     To use [podman](https://podman.io/) instead of Docker, set the
     `docker.command` configuration variable to `podman`. You can also

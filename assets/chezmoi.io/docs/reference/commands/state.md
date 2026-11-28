@@ -1,46 +1,38 @@
-# `state`
+# `state` *subcommand* [*args*...]
 
 Manipulate the persistent state.
 
-!!! hint
-
-    To get a full list of subcommands run:
-
-    ```console
-    $ chezmoi state help
-    ```
-
 ## Subcommands
 
-### `data`
+### `data` { id="data" }
 
 Print the raw data in the persistent state.
 
-### `delete`
+### `delete` `--bucket=`*bucket* `--key`=*key* { id="delete" }
 
 Delete a value from the persistent state.
 
-### `delete-bucket`
+### `delete-bucket` `--bucket=`*bucket* { id="delete-bucket" }
 
 Delete a bucket from the persistent state.
 
-### `dump`
+### `dump` { id="dump" }
 
 Generate a dump of the persistent state.
 
-### `get`
+### `get` `--bucket=`*bucket* `--key=`*key* { id="get" }
 
 Get a value from the persistent state.
 
-### `get-bucket`
+### `get-bucket` `--bucket=`*bucket* { id="get-bucket" }
 
 Get a bucket from the persistent state.
 
-### `reset`
+### `reset` { id="reset" }
 
 Reset the persistent state.
 
-### `set`
+### `set` `--bucket=`*bucket* `--key=`*key* `--value=`*value* { id="set" }
 
 Set a value from the persistent state
 

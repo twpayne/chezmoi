@@ -149,5 +149,5 @@ to `promptString` only if it is not set.
 [gitlab]: https://gitlab.com
 [gh-pat]: https://docs.github.com/en/github/authenticating-to-github/keeping-your-account-and-data-secure/creating-a-personal-access-token
 [gh-token-auth]: https://github.blog/2020-12-15-token-authentication-requirements-for-git-operations/
-[execute-template]: /reference/commands/execute-template.md
+[execute-template-command]: /reference/commands/execute-template.md
 [init-command]: /reference/commands/init.md
