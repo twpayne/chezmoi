@@ -45,6 +45,11 @@ that would be made without making them.
 
 Make changes without prompting.
 
+### `--http-cache` *value*
+
+Enable or disable the local disk HTTP cache. *value* can be any boolean value.
+By default, the cache is enabled.
+
 ### `--interactive`
 
 Prompt before applying each target.
