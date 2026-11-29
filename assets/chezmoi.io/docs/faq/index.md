@@ -101,7 +101,7 @@ configure atuin.
 If you have a template that depends on some other tool, like `curl`, you may need
 to install it before chezmoi renders the template.
 
-To do so, use a `run_before` script that is **not** a template. Something like:
+To do so, use a `run_before_` script that is **not** a template. Something like:
 
 ```bash title="run_before_00-install-pre-requisites.sh"
 #!/bin/bash
