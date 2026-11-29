@@ -385,7 +385,7 @@ jobs:
       env:
         CHEZMOI_GITHUB_TOKEN: ${{ secrets.CHEZMOI_GITHUB_TOKEN }}
       run: |
-        go test ./... -race
+        go test -v ./... -race
   check:
     needs:
     - changes
