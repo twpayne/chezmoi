@@ -255,53 +255,120 @@ func TestPromptMultichoiceInteractiveTemplateFunc(t *testing.T) {
 		expectedErr       bool
 	}{
 		{
-			name:              "response_without_default",
-			prompt:            "multichoice",
-			multichoices:      []any{"one", "two", "three"},
-			stdinStr:          "one\n\n",
-			expectedStdoutStr: "multichoice?\nChoices (one/two/three)\nChoice (ENTER to stop)> Choice (ENTER to stop)> ",
-			expected:          []string{"one"},
+			name:         "response_without_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr: "" +
+				"one\n" +
+				"\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept current value of []) " +
+				"multichoice? (empty to accept current value of [one]) ",
+			expected: []string{"one"},
 		},
 		{
-			name:              "response_with_default",
-			prompt:            "multichoice",
-			multichoices:      []any{"one", "two", "three"},
-			args:              []any{[]string{"one"}},
-			stdinStr:          "two\n\n",
-			expectedStdoutStr: "multichoice?\nChoices (one/two/three)\nDefault [one]\nChoice (ENTER to stop)> Choice (ENTER to stop)> ",
-			expected:          []string{"two"},
+			name:         "multi_response_without_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr: "" +
+				"one, two\n" +
+				"\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept current value of []) " +
+				"multichoice? (empty to accept current value of [one, two]) ",
+			expected: []string{"one", "two"},
 		},
 		{
-			name:              "no_response_with_default",
-			prompt:            "multichoice",
-			multichoices:      []any{"one", "two", "three"},
-			args:              []any{[]string{"three", "two"}},
-			stdinStr:          "\n",
-			expectedStdoutStr: "multichoice?\nChoices (one/two/three)\nDefault [three, two]\nChoice (ENTER to stop)> ",
-			expected:          []string{"three", "two"},
+			name:         "multi_response_without_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr: "" +
+				"one, two\n" +
+				"\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept current value of []) " +
+				"multichoice? (empty to accept current value of [one, two]) ",
+			expected: []string{"one", "two"},
 		},
 		{
-			name:              "empty_response_without_default",
-			prompt:            "multichoice",
-			multichoices:      []any{"one", "two", "three"},
-			stdinStr:          "[]\n",
-			expectedStdoutStr: "multichoice?\nChoices (one/two/three)\nChoice (ENTER to stop)> ",
-			expected:          []string{},
+			name:         "response_with_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			args:         []any{[]string{"one"}},
+			stdinStr: "" +
+				"two\n" +
+				"\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept default value of [one], [] for none) " +
+				"multichoice? (empty to accept current value of [two]) ",
+			expected: []string{"two"},
 		},
 		{
-			name:              "empty_response_without_default",
-			prompt:            "multichoice",
-			multichoices:      []any{"one", "two", "three"},
-			args:              []any{[]string{"three", "two"}},
-			stdinStr:          "[]\n",
-			expectedStdoutStr: "multichoice?\nChoices (one/two/three)\nDefault [three, two]\nChoice (ENTER to stop)> ",
-			expected:          []string{},
+			name:         "no_response_with_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			args:         []any{[]string{"three", "two"}},
+			stdinStr: "" +
+				"\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept default value of [three, two], [] for none) ",
+			expected: []string{"three", "two"},
+		},
+		{
+			name:         "empty_list_response_without_default",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr: "" +
+				"[]\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept current value of []) ",
+		},
+		{
+			name:         "select_all",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			args:         []any{[]string{"three", "two"}},
+			stdinStr: "" +
+				"three\n" +
+				"two\n" +
+				"one\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept default value of [three, two], [] for none) " +
+				"multichoice? (empty to accept current value of [three]) " +
+				"multichoice? (empty to accept current value of [two, three]) ",
+			expected: []string{"one", "two", "three"},
+		},
+		{
+			name:         "exact_response",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			args:         []any{[]string{"three", "two"}},
+			stdinStr: "" +
+				"[three, two]\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept default value of [three, two], [] for none) ",
+			expected: []string{"two", "three"},
 		},
 		{
 			name:         "invalid_response",
 			prompt:       "multichoice",
 			multichoices: []any{"one", "two", "three"},
 			stdinStr:     "invalid\n",
+			expectedErr:  true,
+		},
+		{
+			name:         "invalid_list_response",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr:     "[invalid]\n",
 			expectedErr:  true,
 		},
 		{
@@ -320,14 +387,39 @@ func TestPromptMultichoiceInteractiveTemplateFunc(t *testing.T) {
 			stdinStr:     "\n",
 			expectedErr:  true,
 		},
+		{
+			name:         "empty_list_response_after_select",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			args:         []any{[]string{"three", "two"}},
+			stdinStr: "" +
+				"one\n" +
+				"[]\n",
+			expectedErr: true,
+		},
+		{
+			name:         "multi_response_after_response",
+			prompt:       "multichoice",
+			multichoices: []any{"one", "two", "three"},
+			stdinStr: "" +
+				"one\n" +
+				"[two]\n",
+			expectedStdoutStr: "" +
+				"choices: one, two, three\n" +
+				"multichoice? (empty to accept current value of []) " +
+				"multichoice? (empty to accept current value of [one]) ",
+			expectedErr: true,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			stdin := strings.NewReader(tc.stdinStr)
 			stdout := &strings.Builder{}
+			stderr := &strings.Builder{}
 			config, err := newConfig(
 				withNoTTY(true),
 				withStdin(stdin),
 				withStdout(stdout),
+				withStderr(stderr),
 			)
 			assert.NoError(t, err)
 			if tc.expectedErr {
@@ -340,7 +432,6 @@ func TestPromptMultichoiceInteractiveTemplateFunc(t *testing.T) {
 					tc.expected,
 					config.promptMultichoiceInteractiveTemplateFunc(tc.prompt, tc.multichoices, tc.args...),
 				)
-
 				assert.Equal(t, tc.expectedStdoutStr, stdout.String())
 			}
 		})

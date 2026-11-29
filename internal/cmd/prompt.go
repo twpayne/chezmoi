@@ -11,7 +11,11 @@ import (
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoibubbles"
+	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
+	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
+
+var commaWhitespaceRegexpFunc = chezmoiregexp.MustCompileOnce(`,\s*`)
 
 // readBool reads a bool.
 func (c *Config) readBool(prompt string, defaultValue *bool) (bool, error) {
@@ -139,57 +143,96 @@ func (c *Config) readLineRaw(prompt string) (string, error) {
 func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *[]string) ([]string, error) {
 	switch {
 	case c.noTTY:
-		shortPrompt := "Choice (ENTER to stop)> "
-
-		fullPrompt := prompt + "?\nChoices (" + strings.Join(choices, "/") + ")"
-		if defaultValue != nil {
-			fullPrompt += "\nDefault [" + strings.Join(*defaultValue, ", ") + "]"
-		}
-		fullPrompt += "\n"
-
-		_, err := c.stdout.Write([]byte(fullPrompt))
-		if err != nil {
-			return []string{}, err
+		if _, err := fmt.Fprintf(c.stdout, "choices: %s\n", strings.Join(choices, ", ")); err != nil {
+			return nil, err
 		}
 
 		abbreviations := chezmoi.UniqueAbbreviations(choices)
-		selected := make(map[string]struct{})
 
+		selected := chezmoiset.New[string]()
+
+		// sortedChoices returns the selected choices in the order of the
+		// original slice of choices.
+		sortedChoices := func(selected chezmoiset.Set[string]) []string {
+			if len(selected) == 0 {
+				return nil
+			}
+			result := make([]string, 0, len(selected))
+			for _, choice := range choices {
+				if selected.Contains(choice) {
+					result = append(result, choice)
+				}
+			}
+			return result
+		}
+
+		// parseChoices returns the choices from a comma-separated list of abbreviations.
+		parseChoices := func(line string) (chezmoiset.Set[string], bool) {
+			var choices chezmoiset.Set[string]
+			for _, element := range commaWhitespaceRegexpFunc().Split(line, -1) {
+				if element == "" {
+					continue
+				}
+				choice, ok := abbreviations[element]
+				if !ok {
+					return nil, false
+				}
+				if choices == nil {
+					choices = chezmoiset.New[string]()
+				}
+				choices.Add(choice)
+			}
+			return choices, true
+		}
+
+		// Interact with the user.
 		for {
-			value, err := c.readLineRaw(shortPrompt)
-			if err != nil {
-				return []string{}, err
+			// Compute the prompt based on whether the user has selected
+			// anything.
+			var linePrompt string
+			if selected.IsEmpty() && defaultValue != nil {
+				linePrompt = fmt.Sprintf("%s? (empty to accept default value of [%s], [] for none) ",
+					prompt, strings.Join(*defaultValue, ", "),
+				)
+			} else {
+				linePrompt = fmt.Sprintf("%s? (empty to accept current value of [%s]) ",
+					prompt, strings.Join(sortedChoices(selected), ", "),
+				)
 			}
 
-			if value == "" {
-				if len(selected) == 0 && defaultValue != nil {
-					return *defaultValue, nil
+			switch line, err := c.readLineRaw(linePrompt); {
+			case err != nil:
+				return nil, err
+			case line == "" && selected.IsEmpty() && defaultValue != nil:
+				// An empty line when there are no selected choices and there is
+				// a default value returns the default value.
+				return *defaultValue, nil
+			case line == "" && len(selected) > 0:
+				// An empty line when there are selected choices returns the
+				// selected choices.
+				return sortedChoices(selected), nil
+			case selected.IsEmpty() && strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]"):
+				// If there are no selected choices, a comma-separated list of
+				// abbreviations inside square brackets returns those choices
+				// exactly.
+				if lineChoices, ok := parseChoices(line[1 : len(line)-1]); ok {
+					return sortedChoices(lineChoices), nil
 				}
-
-				if len(selected) > 0 {
-					break
+				c.errorf("invalid input: %q\n", line)
+			default:
+				// A comma-separated list of valid abbreviations adds those
+				// choices to the selected choices.
+				if lineChoices, ok := parseChoices(line); ok {
+					selected.AddSet(lineChoices)
+					// If the user has selected all choices, then return all choices.
+					if len(selected) == len(choices) {
+						return choices, nil
+					}
+				} else {
+					c.errorf("invalid input: %q\n", line)
 				}
-			}
-
-			if value == "[]" {
-				return []string{}, nil
-			}
-
-			if value, ok := abbreviations[value]; ok {
-				selected[value] = struct{}{}
-			}
-
-			if len(selected) == len(choices) {
-				break
 			}
 		}
-
-		result := make([]string, 0)
-		for name := range selected {
-			result = append(result, name)
-		}
-
-		return result, nil
 
 	default:
 		_, err := c.stdout.Write([]byte(prompt + "?\n"))
