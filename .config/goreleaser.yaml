@@ -264,7 +264,7 @@ release:
     name_template: chezmoi-windows-amd64.exe
 
 sboms:
-- cmd: ../bin/syft
+- cmd: ../assets/bin/syft
   args:
   - $artifact
   - --output

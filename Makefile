@@ -123,7 +123,7 @@ lint: ensure-golangci-lint shellcheck
 	# FIXME re-enable when https://github.com/rhysd/actionlint/issues/711 is fixed
 	# ${GO} tool actionlint
 	${GO} tool editorconfig-checker -config=.config/editorconfig-checker.json
-	./bin/golangci-lint run --config=.config/golangci.yml
+	./assets/bin/golangci-lint run --config=.config/golangci.yml
 	${GO} tool lint-whitespace
 	find . -name \*.txtar | xargs ${GO} tool lint-txtar
 	${GO} tool find-typos chezmoi .
@@ -135,7 +135,7 @@ lint-markdown:
 
 .PHONY: format
 format: ensure-golangci-lint
-	./bin/golangci-lint fmt
+	./assets/bin/golangci-lint fmt
 	find . -name \*.txtar | xargs ${GO} tool lint-txtar -w
 
 .PHONY: format-yaml
@@ -155,20 +155,20 @@ ensure-tools: \
 
 .PHONY: ensure-golangci-lint
 ensure-golangci-lint:
-	if [ ! -x bin/golangci-lint ] || ( ./bin/golangci-lint version | grep -Fqv "version ${GOLANGCI_LINT_VERSION}" ) ; then \
-		curl -fsLS "https://github.com/golangci/golangci-lint/releases/download/v${GOLANGCI_LINT_VERSION}/${GOLANGCI_LINT_BASENAME}.tar.gz" | tar -C bin --strip-components 1 -xzf - "${GOLANGCI_LINT_BASENAME}/golangci-lint" ; \
+	if [ ! -x assets/bin/golangci-lint ] || ( ./assets/bin/golangci-lint version | grep -Fqv "version ${GOLANGCI_LINT_VERSION}" ) ; then \
+		curl -fsLS "https://github.com/golangci/golangci-lint/releases/download/v${GOLANGCI_LINT_VERSION}/${GOLANGCI_LINT_BASENAME}.tar.gz" | tar -C assets/bin --strip-components 1 -xzf - "${GOLANGCI_LINT_BASENAME}/golangci-lint" ; \
 	fi
 
 .PHONY: ensure-goreleaser
 ensure-goreleaser:
-	if [ ! -x bin/goreleaser ] || ! ( ./bin/goreleaser --version | grep -Fq "${GORELEASER_VERSION}" ) ; then \
-		curl -fsLS "https://github.com/goreleaser/goreleaser/releases/download/v${GORELEASER_VERSION}/${GORELEASER_BASENAME}.tar.gz" | tar -C bin -xzf - goreleaser ; \
+	if [ ! -x assets/bin/goreleaser ] || ! ( ./assets/bin/goreleaser --version | grep -Fq "${GORELEASER_VERSION}" ) ; then \
+		curl -fsLS "https://github.com/goreleaser/goreleaser/releases/download/v${GORELEASER_VERSION}/${GORELEASER_BASENAME}.tar.gz" | tar -C assets/bin -xzf - goreleaser ; \
 	fi
 
 .PHONY: ensure-syft
 ensure-syft:
-	if [ ! -x bin/syft ] || ( ./bin/syft --version | grep -Fqv "${SYFT_VERSION}" ) ; then \
-		curl -fsLS "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/${SYFT_BASENAME}.tar.gz" | tar -C bin -xzf - syft ; \
+	if [ ! -x assets/bin/syft ] || ( ./assets/bin/syft --version | grep -Fqv "${SYFT_VERSION}" ) ; then \
+		curl -fsLS "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/${SYFT_BASENAME}.tar.gz" | tar -C assets/bin -xzf - syft ; \
 	fi
 
 .PHONY: generate
@@ -177,7 +177,7 @@ generate:
 
 .PHONY: release
 release: ensure-goreleaser
-	./bin/goreleaser release \
+	./assets/bin/goreleaser release \
 		--clean \
 		${GORELEASER_FLAGS}
 
@@ -187,7 +187,7 @@ shellcheck:
 
 .PHONY: test-release
 test-release: ensure-goreleaser
-	./bin/goreleaser release \
+	./assets/bin/goreleaser release \
 		--clean \
 		--skip=chocolatey,sbom,snapcraft,sign \
 		--snapshot \
