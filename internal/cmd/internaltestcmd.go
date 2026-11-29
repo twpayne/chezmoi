@@ -24,17 +24,17 @@ func (c *Config) newInternalTestCmd() *cobra.Command {
 		),
 	}
 
-	internalTestHTTPSpinnerCmd := &cobra.Command{
-		Use:   "http-spinner url",
+	internalTestHTTPProgressCmd := &cobra.Command{
+		Use:   "http-progress url",
 		Args:  cobra.ExactArgs(1),
-		Short: "Test HTTP spinner",
-		RunE:  c.runInternalTestHTTPSpinnerCmd,
+		Short: "Test HTTP progress",
+		RunE:  c.runInternalTestHTTPProgressCmd,
 		Annotations: newAnnotations(
 			doesNotRequireValidConfig,
 			persistentStateModeNone,
 		),
 	}
-	internalTestCmd.AddCommand(internalTestHTTPSpinnerCmd)
+	internalTestCmd.AddCommand(internalTestHTTPProgressCmd)
 
 	internalTestPromptBoolCmd := &cobra.Command{
 		Use:   "prompt-bool prompt [default]",
@@ -116,7 +116,7 @@ func (c *Config) newInternalTestCmd() *cobra.Command {
 	return internalTestCmd
 }
 
-func (c *Config) runInternalTestHTTPSpinnerCmd(cmd *cobra.Command, args []string) error {
+func (c *Config) runInternalTestHTTPProgressCmd(cmd *cobra.Command, args []string) error {
 	ctx := cmd.Context()
 	urlStr := args[0]
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, urlStr, http.NoBody)
