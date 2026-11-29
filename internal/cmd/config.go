@@ -1692,24 +1692,37 @@ func (c *Config) getHTTPClient() (*http.Client, error) {
 		return c.httpClient, nil
 	}
 
+	// Build the http.RoundTripper, starting with the default.
+	httpTransport := http.DefaultTransport
+
+	// If there is a TTY and progress is enabled, add a progress meter.
+	if !c.noTTY && c.Progress.Value(c.progressAutoFunc) {
+		httpTransport = newHTTPProgressMeter(httpTransport)
+	}
+
+	// Add a local disk cache.
 	cacheBasePath, err := c.baseSystem.RawPath(c.CacheDirAbsPath)
 	if err != nil {
 		return nil, err
 	}
+	httpTransport = httpcache.NewTransport(
+		httpCacheScheme+"://"+cacheBasePath.String(),
+		httpcache.WithLogger(c.logger),
+		httpcache.WithUpstream(httpTransport),
+	)
+
+	// Add a User-Agent header identifying chezmoi.io.
+	httpTransport = newModifyHTTPRequestRoundTripper(
+		func(req *http.Request) (*http.Request, error) {
+			req = req.Clone(req.Context())
+			req.Header.Add("User-Agent", "chezmoi.io/"+c.version.String())
+			return req, nil
+		},
+		httpTransport,
+	)
 
 	c.httpClient = &http.Client{
-		Transport: httpcache.NewTransport(
-			httpCacheScheme+"://"+cacheBasePath.String(),
-			httpcache.WithLogger(c.logger),
-			httpcache.WithUpstream(newModifyHTTPRequestRoundTripper(
-				func(req *http.Request) (*http.Request, error) {
-					req = req.Clone(req.Context())
-					req.Header.Add("User-Agent", "chezmoi.io/"+c.version.String())
-					return req, nil
-				},
-				http.DefaultTransport,
-			)),
-		),
+		Transport: httpTransport,
 	}
 
 	return c.httpClient, nil
@@ -2180,7 +2193,6 @@ func (c *Config) newSourceState(
 
 	if err := sourceState.Read(ctx, &chezmoi.ReadOptions{
 		RefreshExternals: c.refreshExternals,
-		ReadHTTPResponse: c.readHTTPResponse,
 	}); err != nil {
 		return nil, err
 	}
