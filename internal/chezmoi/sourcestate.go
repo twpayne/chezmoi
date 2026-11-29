@@ -1060,7 +1060,6 @@ TARGET:
 
 // ReadOptions are options to SourceState.Read.
 type ReadOptions struct {
-	ReadHTTPResponse func(string, *http.Response) ([]byte, error)
 	RefreshExternals RefreshExternals
 	TimeNow          func() time.Time
 }
@@ -1953,15 +1952,13 @@ func (s *SourceState) getExternalDataRaw(
 	if err != nil {
 		return nil, err
 	}
-	var data []byte
-	if options == nil || options.ReadHTTPResponse == nil {
-		data, err = io.ReadAll(resp.Body)
-	} else {
-		data, err = options.ReadHTTPResponse(urlStr, resp)
-	}
-	_ = resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	closeErr := resp.Body.Close()
 	if err != nil {
 		return nil, err
+	}
+	if closeErr != nil {
+		return nil, closeErr
 	}
 	if resp.StatusCode < http.StatusOK || http.StatusMultipleChoices <= resp.StatusCode {
 		return nil, fmt.Errorf("%s: %s: %s", externalRelPath, urlStr, resp.Status)
