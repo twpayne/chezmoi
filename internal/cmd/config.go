@@ -201,6 +201,7 @@ type Config struct {
 	dryRun           bool
 	force            bool
 	homeDir          string
+	httpCache        bool
 	keepGoing        bool
 	noPager          bool
 	noTTY            bool
@@ -381,6 +382,7 @@ func newConfig(options ...configOption) (*Config, error) {
 
 		// Global configuration.
 		configFormat:  newChoiceFlag("", readDataFormatValues),
+		httpCache:     true,
 		homeDir:       userHomeDir,
 		templateFuncs: sprig.TxtFuncMap(),
 
@@ -1701,15 +1703,17 @@ func (c *Config) getHTTPClient() (*http.Client, error) {
 	}
 
 	// Add a local disk cache.
-	cacheBasePath, err := c.baseSystem.RawPath(c.CacheDirAbsPath)
-	if err != nil {
-		return nil, err
+	if c.httpCache {
+		cacheBasePath, err := c.baseSystem.RawPath(c.CacheDirAbsPath)
+		if err != nil {
+			return nil, err
+		}
+		httpTransport = httpcache.NewTransport(
+			httpCacheScheme+"://"+cacheBasePath.String(),
+			httpcache.WithLogger(c.logger),
+			httpcache.WithUpstream(httpTransport),
+		)
 	}
-	httpTransport = httpcache.NewTransport(
-		httpCacheScheme+"://"+cacheBasePath.String(),
-		httpcache.WithLogger(c.logger),
-		httpcache.WithUpstream(httpTransport),
-	)
 
 	// Add a User-Agent header identifying chezmoi.io.
 	httpTransport = newModifyHTTPRequestRoundTripper(
@@ -2019,6 +2023,7 @@ func (c *Config) newRootCmd() (*cobra.Command, error) {
 	persistentFlags.BoolVarP(&c.dryRun, "dry-run", "n", c.dryRun, "Do not make any modifications to the destination directory")
 	persistentFlags.BoolVar(&c.force, "force", c.force, "Make all changes without prompting")
 	persistentFlags.BoolVarP(&c.keepGoing, "keep-going", "k", c.keepGoing, "Keep going as far as possible after an error")
+	persistentFlags.BoolVar(&c.httpCache, "http-cache", c.httpCache, "Use local disk HTTP cache")
 	persistentFlags.BoolVar(&c.noPager, "no-pager", c.noPager, "Do not use the pager")
 	persistentFlags.BoolVar(&c.noTTY, "no-tty", c.noTTY, "Do not attempt to get a TTY for prompts")
 	persistentFlags.VarP(&c.outputAbsPath, "output", "o", "Write output to path instead of stdout")
