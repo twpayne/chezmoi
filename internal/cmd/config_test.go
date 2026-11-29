@@ -550,6 +550,13 @@ func withSourceSystem(sourceSystem chezmoi.System) configOption {
 	}
 }
 
+func withStderr(stderr io.Writer) configOption {
+	return func(c *Config) error {
+		c.stderr = stderr
+		return nil
+	}
+}
+
 func withStdin(stdin io.Reader) configOption {
 	return func(c *Config) error {
 		c.stdin = stdin
