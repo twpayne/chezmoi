@@ -3,7 +3,6 @@ package cmd
 import (
 	"bufio"
 	"fmt"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -195,15 +194,14 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 	default:
 		_, err := c.stdout.Write([]byte(prompt + "?\n"))
 		if err != nil {
-			return []string{}, err
+			return nil, err
 		}
 		initModel := chezmoibubbles.NewMultichoiceInputModel("> ", choices, defaultValue)
-		finalModel, err := tea.NewProgram(initModel, tea.WithOutput(os.Stderr)).Run()
+		finalModel, err := runModel(initModel)
 		if err != nil {
-			return []string{}, err
+			return nil, err
 		}
-
-		return finalModel.(chezmoibubbles.MultichoiceInputModel).Value(), nil //nolint:forcetypeassert
+		return finalModel.Value(), nil
 	}
 }
 
