@@ -1,3 +1,4 @@
+DOCKER?=docker
 GO?=go
 HOST_GOOS=$(shell ${GO} env GOOS)
 GOOS?=${HOST_GOOS}
@@ -131,7 +132,7 @@ lint: ensure-golangci-lint shellcheck
 
 .PHONY: lint-markdown
 lint-markdown:
-	docker run -v ${PWD}:/workdir davidanson/markdownlint-cli2:v${MARKDOWN_CLI2_VERSION} --config .config/markdownlint-cli2.yaml
+	${DOCKER} run --rm -v ${PWD}:/workdir davidanson/markdownlint-cli2:v${MARKDOWN_CLI2_VERSION} --config .config/markdownlint-cli2.yaml
 
 .PHONY: format
 format: ensure-golangci-lint

@@ -2,6 +2,7 @@
 
 set -eufo pipefail
 
+DOCKER=${DOCKER:-docker}
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
 REPO_ROOT=$(cd "${SCRIPT_DIR}/../.." &>/dev/null && pwd)
 cd "${REPO_ROOT}"
@@ -18,9 +19,9 @@ for distribution in "$@"; do
 		echo "${dockerfile} not found"
 		exit 1
 	fi
-	image="$(docker build . -f "assets/docker/${distribution}.Dockerfile" -q)"
+	image="$("${DOCKER}" build . -f "assets/docker/${distribution}.Dockerfile" -q)"
 	docker_command=(
-		docker run
+		"${DOCKER}" run
 		--env "CHEZMOI_GITHUB_ACCESS_TOKEN=${CHEZMOI_GITHUB_ACCESS_TOKEN-}"
 		--env "CHEZMOI_GITHUB_TOKEN=${CHEZMOI_GITHUB_TOKEN-}"
 		--env "GITHUB_ACCESS_TOKEN=${GITHUB_ACCESS_TOKEN-}"
