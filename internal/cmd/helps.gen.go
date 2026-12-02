@@ -62,18 +62,10 @@ var helps = map[string]*help{
 	},
 	"age-keygen": {
 		longHelp: "" +
-			"  Generate an age identity or convert an age identity to an age recipient.",
+			"  Generate an age identity.",
 		example: "" +
 			"  chezmoi age-keygen\n" +
-			"  chezmoi age-keygen -o identity.txt\n" +
-			"  chezmoi age-keygen -y identity.txt",
-		longFlags: set.Of(
-			"convert",
-			"pq",
-		),
-		shortFlags: set.Of(
-			"y",
-		),
+			"  chezmoi age-keygen -o identity.txt",
 	},
 	"apply": {
 		longHelp: "" +

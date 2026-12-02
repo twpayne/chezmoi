@@ -1,0 +1,24 @@
+chmod 600 $HOME/key.txt
+
+# test that chezmoi add --encrypt using builtin age encrypts files for existing X25519 recipients
+cp golden/.file $HOME/.file
+exec chezmoi add --encrypt --use-builtin-age=true $HOME${/}.file
+! stderr .
+grep 'BEGIN AGE ENCRYPTED FILE' $CHEZMOISOURCEDIR/encrypted_dot_file.age
+
+# test that chezmoi apply using builtin age decrypts files using existing X25519 identities
+rm $HOME/.file
+exec chezmoi apply --force --use-builtin-age=true
+cmp $HOME/.file golden/.file
+
+-- golden/.file --
+# contents of .file
+-- home/user/.config/chezmoi/chezmoi.toml --
+encryption = "age"
+[age]
+    identity = "~/key.txt"
+    recipient = "age1tsggt8krjsces30phptvjl6c0h9lekafcwy9h4a4hnyd2xzs0d8qzz0v3k"
+-- home/user/key.txt --
+# created: 2026-12-02T23:00:17+01:00
+# public key: age1tsggt8krjsces30phptvjl6c0h9lekafcwy9h4a4hnyd2xzs0d8qzz0v3k
+AGE-SECRET-KEY-1CVPX89V0HA9SG67FGLVCHCRMWHTCJZGSN3K8VT7V9J7JSUMNP50Q8RV3LK

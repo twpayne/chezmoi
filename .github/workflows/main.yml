@@ -153,14 +153,15 @@ jobs:
     - name: run
       run: |
         go tool chezmoi --version
+    - name: brew-update
+      run:
+        brew update
     - name: install-age
       run: |
         brew install age
         age --version
     - name: install-rage
       run: |
-        brew tap str4d.xyz/rage https://str4d.xyz/rage
-        brew trust str4d.xyz/rage
         brew install rage
         rage --version
     - name: install-keepassxc
