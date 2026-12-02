@@ -220,7 +220,6 @@ type Config struct {
 
 	// Command configurations, not settable in the config file.
 	age             ageCmdConfig
-	ageKeygen       ageKeygenCmdConfig
 	apply           applyCmdConfig
 	archive         archiveCmdConfig
 	chattr          chattrCmdConfig

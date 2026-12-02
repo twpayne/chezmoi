@@ -264,9 +264,9 @@ func TestBuiltinAgeRecipientsFile(t *testing.T) {
 	})
 }
 
-func builtinAgeGenerateKey(t *testing.T) (*age.X25519Recipient, AbsPath) {
+func builtinAgeGenerateKey(t *testing.T) (*age.HybridRecipient, AbsPath) {
 	t.Helper()
-	identity, err := age.GenerateX25519Identity()
+	identity, err := age.GenerateHybridIdentity()
 	assert.NoError(t, err)
 	identityFile := filepath.Join(t.TempDir(), "chezmoi-test-builtin-age-key.txt")
 	assert.NoError(t, os.WriteFile(identityFile, []byte(identity.String()), 0o600))

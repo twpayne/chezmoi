@@ -22,8 +22,8 @@ import (
 
 // AgeGenerateKey generates an identity in identityFile and returns the
 // recipient.
-func AgeGenerateKey(command, identityFile string) (*age.X25519Recipient, error) {
-	identity, err := age.GenerateX25519Identity()
+func AgeGenerateKey(command, identityFile string) (*age.HybridRecipient, error) {
+	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		return nil, err
 	}

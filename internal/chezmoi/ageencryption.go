@@ -2,12 +2,14 @@ package chezmoi
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 
 	"filippo.io/age"
 	"filippo.io/age/armor"
@@ -169,14 +171,14 @@ func (e *AgeEncryption) builtinIdentities() ([]age.Identity, error) {
 func (e *AgeEncryption) builtinRecipients() ([]age.Recipient, error) {
 	recipients := make([]age.Recipient, 0, 1+len(e.Recipients))
 	if e.Recipient != "" {
-		parsedRecipient, err := age.ParseX25519Recipient(e.Recipient)
+		parsedRecipient, err := parseRecipient(e.Recipient)
 		if err != nil {
 			return nil, err
 		}
 		recipients = append(recipients, parsedRecipient)
 	}
 	for _, recipient := range e.Recipients {
-		parsedRecipient, err := age.ParseX25519Recipient(recipient)
+		parsedRecipient, err := parseRecipient(recipient)
 		if err != nil {
 			return nil, err
 		}
@@ -270,6 +272,19 @@ func parseIdentityFile(identityFile AbsPath) (identities []age.Identity, err err
 	return age.ParseIdentities(file)
 }
 
+// parseRecipient parses a single recipient from a string.
+func parseRecipient(arg string) (age.Recipient, error) {
+	switch {
+	case strings.HasPrefix(arg, "age1pq1"):
+		return age.ParseHybridRecipient(arg)
+	case strings.HasPrefix(arg, "age1"):
+		// Parse X25519 recipients for backwards compatibility.
+		return age.ParseX25519Recipient(arg) //nolint:staticcheck
+	default:
+		return nil, errors.New("unknown recipient type")
+	}
+}
+
 // parseRecipientsFile parses the recipients from recipientsFile using the
 // builtin age.
 func parseRecipientsFile(recipientsFile AbsPath) (recipients []age.Recipient, err error) {
@@ -278,5 +293,6 @@ func parseRecipientsFile(recipientsFile AbsPath) (recipients []age.Recipient, er
 		return nil, err
 	}
 	defer chezmoierrors.CombineFunc(&err, file.Close)
-	return age.ParseRecipients(file)
+	// Parse X25519 recipients for backwards compatibility.
+	return age.ParseRecipients(file) //nolint:staticcheck
 }
