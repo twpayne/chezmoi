@@ -12,14 +12,14 @@ import (
 	"github.com/rogpeppe/go-internal/txtar"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoierrors"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 var write = flag.Bool("w", false, "rewrite archives")
 
 func lintFilenames(archiveFilename string, archive *txtar.Archive) error {
 	var errs []error
-	filenames := chezmoiset.New[string]()
+	filenames := set.Of[string]()
 	for _, file := range archive.Files {
 		if file.Name == "" {
 			errs = append(errs, fmt.Errorf("%s: empty filename", archiveFilename))
@@ -27,7 +27,7 @@ func lintFilenames(archiveFilename string, archive *txtar.Archive) error {
 			if filenames.Contains(file.Name) {
 				errs = append(errs, fmt.Errorf("%s: %s: duplicate filename", archiveFilename, file.Name))
 			}
-			filenames.Add(file.Name)
+			filenames.Insert(file.Name)
 		}
 	}
 	return errors.Join(errs...)

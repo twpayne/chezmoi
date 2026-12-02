@@ -14,13 +14,13 @@ import (
 	"github.com/spf13/cobra"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 // A choiceFlag is a flag which accepts a limited set of allowed values.
 type choiceFlag struct {
 	value               string
-	allowedValues       chezmoiset.Set[string]
+	allowedValues       set.Set[string]
 	uniqueAbbreviations map[string]string
 }
 
@@ -78,7 +78,7 @@ func (f *choiceFlag) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	if !f.allowedValues.IsEmpty() && !f.allowedValues.Contains(value) {
+	if f.allowedValues.Len() != 0 && !f.allowedValues.Contains(value) {
 		return fmt.Errorf("%s: invalid value", value)
 	}
 	f.value = value
@@ -88,7 +88,7 @@ func (f *choiceFlag) UnmarshalJSON(data []byte) error {
 // UnmarshalText implements encoding.TextUnmarshaler.UnmarshalText.
 func (f *choiceFlag) UnmarshalText(text []byte) error {
 	value := string(text)
-	if !f.allowedValues.IsEmpty() && !f.allowedValues.Contains(value) {
+	if f.allowedValues.Len() != 0 && !f.allowedValues.Contains(value) {
 		return fmt.Errorf("%s: invalid value", value)
 	}
 	f.value = value
@@ -127,8 +127,8 @@ func StringToChoiceFlagHookFunc() mapstructure.DecodeHookFunc {
 // round trip discards the allowed values. To allow deserialization to succeed,
 // we must allow all values.
 func newChoiceFlag(value string, allowedValues []string) *choiceFlag {
-	allowedValuesSet := chezmoiset.New(allowedValues...)
-	if !allowedValuesSet.IsEmpty() && !allowedValuesSet.Contains(value) {
+	allowedValuesSet := set.Of(allowedValues...)
+	if allowedValuesSet.Len() != 0 && !allowedValuesSet.Contains(value) {
 		panic("value not allowed")
 	}
 	return &choiceFlag{

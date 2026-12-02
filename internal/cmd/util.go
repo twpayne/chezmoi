@@ -7,11 +7,11 @@ import (
 
 	"github.com/dustin/go-humanize/english"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 var (
-	wellKnownAbbreviations = chezmoiset.New(
+	wellKnownAbbreviations = set.Of(
 		"ANSI",
 		"CPE",
 		"ID",

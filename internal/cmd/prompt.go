@@ -12,7 +12,7 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoibubbles"
 	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 var commaWhitespaceRegexpFunc = chezmoiregexp.MustCompileOnce(`,\s*`)
@@ -149,11 +149,11 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 
 		abbreviations := chezmoi.UniqueAbbreviations(choices)
 
-		selected := chezmoiset.New[string]()
+		selected := set.Of[string]()
 
 		// sortedChoices returns the selected choices in the order of the
 		// original slice of choices.
-		sortedChoices := func(selected chezmoiset.Set[string]) []string {
+		sortedChoices := func(selected set.Set[string]) []string {
 			if len(selected) == 0 {
 				return nil
 			}
@@ -167,8 +167,8 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 		}
 
 		// parseChoices returns the choices from a comma-separated list of abbreviations.
-		parseChoices := func(line string) (chezmoiset.Set[string], bool) {
-			var choices chezmoiset.Set[string]
+		parseChoices := func(line string) (set.Set[string], bool) {
+			var choices set.Set[string]
 			for _, element := range commaWhitespaceRegexpFunc().Split(line, -1) {
 				if element == "" {
 					continue
@@ -178,9 +178,9 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 					return nil, false
 				}
 				if choices == nil {
-					choices = chezmoiset.New[string]()
+					choices = set.Of[string]()
 				}
-				choices.Add(choice)
+				choices.Insert(choice)
 			}
 			return choices, true
 		}
@@ -190,7 +190,7 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 			// Compute the prompt based on whether the user has selected
 			// anything.
 			var linePrompt string
-			if selected.IsEmpty() && defaultValue != nil {
+			if selected.Len() == 0 && defaultValue != nil {
 				linePrompt = fmt.Sprintf("%s? (empty to accept default value of [%s], [] for none) ",
 					prompt, strings.Join(*defaultValue, ", "),
 				)
@@ -203,7 +203,7 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 			switch line, err := c.readLineRaw(linePrompt); {
 			case err != nil:
 				return nil, err
-			case line == "" && selected.IsEmpty() && defaultValue != nil:
+			case line == "" && selected.Len() == 0 && defaultValue != nil:
 				// An empty line when there are no selected choices and there is
 				// a default value returns the default value.
 				return *defaultValue, nil
@@ -211,7 +211,7 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 				// An empty line when there are selected choices returns the
 				// selected choices.
 				return sortedChoices(selected), nil
-			case selected.IsEmpty() && strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]"):
+			case selected.Len() == 0 && strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]"):
 				// If there are no selected choices, a comma-separated list of
 				// abbreviations inside square brackets returns those choices
 				// exactly.
@@ -223,7 +223,7 @@ func (c *Config) readMultichoice(prompt string, choices []string, defaultValue *
 				// A comma-separated list of valid abbreviations adds those
 				// choices to the selected choices.
 				if lineChoices, ok := parseChoices(line); ok {
-					selected.AddSet(lineChoices)
+					selected.UnionWith(lineChoices)
 					// If the user has selected all choices, then return all choices.
 					if len(selected) == len(choices) {
 						return choices, nil
