@@ -36,7 +36,7 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoierrors"
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
 	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 // An ExternalType is a type of external source.
@@ -179,7 +179,7 @@ type External struct {
 type SourceState struct {
 	mutex                   sync.Mutex
 	root                    SourceStateEntryTreeNode
-	removeDirs              chezmoiset.Set[RelPath]
+	removeDirs              set.Set[RelPath]
 	baseSystem              System
 	system                  System
 	sourceDirAbsPath        AbsPath
@@ -208,7 +208,7 @@ type SourceState struct {
 	templateOptions         []string
 	templates               map[string]*Template
 	externals               map[RelPath][]*External
-	ignoredRelPaths         chezmoiset.Set[RelPath]
+	ignoredRelPaths         set.Set[RelPath]
 	warnFunc                WarnFunc
 }
 
@@ -369,7 +369,7 @@ type TargetStateEntryFunc func(System, AbsPath) (TargetStateEntry, error)
 // NewSourceState creates a new source state with the given options.
 func NewSourceState(options ...SourceStateOption) *SourceState {
 	s := &SourceState{
-		removeDirs:           chezmoiset.New[RelPath](),
+		removeDirs:           set.Of[RelPath](),
 		umask:                Umask,
 		encryption:           NoEncryption{},
 		ignore:               NewPatternSet(),
@@ -383,7 +383,7 @@ func NewSourceState(options ...SourceStateOption) *SourceState {
 		templateOptions:      DefaultTemplateOptions,
 		templates:            make(map[string]*Template),
 		externals:            make(map[RelPath][]*External),
-		ignoredRelPaths:      chezmoiset.New[RelPath](),
+		ignoredRelPaths:      set.Of[RelPath](),
 	}
 	for _, option := range options {
 		option(s)
@@ -399,22 +399,22 @@ type ReplaceFunc func(targetRelPath RelPath, newSourceStateEntry, oldSourceState
 
 // AddOptions are options to SourceState.Add.
 type AddOptions struct {
-	AutoTemplate        bool                    // Automatically create templates, if possible.
-	Create              bool                    // Add create_ entries instead of normal entries.
-	Encrypt             bool                    // Encrypt files.
-	EncryptedSuffix     string                  // Suffix for encrypted files.
-	Errorf              func(string, ...any)    // Function to print errors.
-	Exact               bool                    // Add the exact_ attribute to added directories.
-	ExactTargetRelPaths chezmoiset.Set[RelPath] // Paths that should be marked exact (if nil and Exact is true, all dirs are exact).
-	Filter              *EntryTypeFilter        // Entry type filter.
-	OnIgnoreFunc        func(RelPath)           // Function to call when a target is ignored.
-	PreAddFunc          PreAddFunc              // Function to be called before a source entry is added.
-	ConfigFileAbsPath   AbsPath                 // Path to config file.
-	ProtectedAbsPaths   []AbsPath               // Paths that must not be added.
-	RemoveDir           RelPath                 // Directory to remove before adding.
-	ReplaceFunc         ReplaceFunc             // Function to be called before a source entry is replaced.
-	Template            bool                    // Add the .tmpl attribute to added files.
-	TemplateSymlinks    bool                    // Add symlinks with targets in the source or home directories as templates.
+	AutoTemplate        bool                 // Automatically create templates, if possible.
+	Create              bool                 // Add create_ entries instead of normal entries.
+	Encrypt             bool                 // Encrypt files.
+	EncryptedSuffix     string               // Suffix for encrypted files.
+	Errorf              func(string, ...any) // Function to print errors.
+	Exact               bool                 // Add the exact_ attribute to added directories.
+	ExactTargetRelPaths set.Set[RelPath]     // Paths that should be marked exact (if nil and Exact is true, all dirs are exact).
+	Filter              *EntryTypeFilter     // Entry type filter.
+	OnIgnoreFunc        func(RelPath)        // Function to call when a target is ignored.
+	PreAddFunc          PreAddFunc           // Function to be called before a source entry is added.
+	ConfigFileAbsPath   AbsPath              // Path to config file.
+	ProtectedAbsPaths   []AbsPath            // Paths that must not be added.
+	RemoveDir           RelPath              // Directory to remove before adding.
+	ReplaceFunc         ReplaceFunc          // Function to be called before a source entry is replaced.
+	Template            bool                 // Add the .tmpl attribute to added files.
+	TemplateSymlinks    bool                 // Add symlinks with targets in the source or home directories as templates.
 }
 
 // shouldBeExact returns true if targetRelPath should have the exact attribute.
@@ -502,8 +502,8 @@ func (s *SourceState) Add(
 	sourceUpdates := make([]sourceUpdate, 0, len(destAbsPaths))
 	newSourceStateEntries := make(map[SourceRelPath]SourceStateEntry)
 	newSourceStateEntriesByTargetRelPath := make(map[RelPath]SourceStateEntry)
-	nonEmptyDirs := chezmoiset.New[SourceRelPath]()
-	externalDirRelPaths := chezmoiset.New[RelPath]()
+	nonEmptyDirs := set.Of[SourceRelPath]()
+	externalDirRelPaths := set.Of[RelPath]()
 	dirRenames := make(map[AbsPath]AbsPath)
 DEST_ABS_PATH:
 	for _, destAbsPath := range destAbsPaths {
@@ -541,7 +541,7 @@ DEST_ABS_PATH:
 					if sourceStateEntry.attr.External {
 						targetRelPathComponents := targetRelPath.SplitAll()
 						externalDirRelPath := EmptyRelPath.Join(targetRelPathComponents[:i]...)
-						externalDirRelPaths.Add(externalDirRelPath)
+						externalDirRelPaths.Insert(externalDirRelPath)
 						if options.Errorf != nil {
 							options.Errorf("%s: skipping entries in external_ directory\n", externalDirRelPath)
 						}
@@ -551,7 +551,7 @@ DEST_ABS_PATH:
 					if sourceStateEntry.Origin().IsExternal() {
 						targetRelPathComponents := targetRelPath.SplitAll()
 						externalDirRelPath := EmptyRelPath.Join(targetRelPathComponents[:i]...)
-						externalDirRelPaths.Add(externalDirRelPath)
+						externalDirRelPaths.Insert(externalDirRelPath)
 						if options.Errorf != nil {
 							options.Errorf("%s: skipping entries in external_ implicit directory\n", externalDirRelPath)
 						}
@@ -563,7 +563,7 @@ DEST_ABS_PATH:
 		} else {
 			return fmt.Errorf("%s: parent directory not in source state", destAbsPath)
 		}
-		nonEmptyDirs.Add(parentSourceRelPath)
+		nonEmptyDirs.Insert(parentSourceRelPath)
 
 		destAbsPathInfo := destAbsPathInfos[destAbsPath]
 		var actualStateEntry ActualStateEntry
@@ -988,14 +988,14 @@ func (s *SourceState) Ignore(targetRelPath RelPath) bool {
 	defer s.mutex.Unlock()
 	ignore := s.ignore.Match(targetRelPath.String()) == PatternSetMatchInclude
 	if ignore {
-		s.ignoredRelPaths.Add(targetRelPath)
+		s.ignoredRelPaths.Insert(targetRelPath)
 	}
 	return ignore
 }
 
 // Ignored returns all ignored RelPaths.
 func (s *SourceState) Ignored() []RelPath {
-	return slices.SortedFunc(s.ignoredRelPaths.Elements(), CompareRelPaths)
+	return slices.SortedFunc(s.ignoredRelPaths.All(), CompareRelPaths)
 }
 
 // MustEntry returns the source state entry associated with targetRelPath, and
@@ -1204,7 +1204,7 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			}
 			if sourceStateDir.attr.Remove {
 				s.mutex.Lock()
-				s.removeDirs.Add(targetRelPath)
+				s.removeDirs.Insert(targetRelPath)
 				s.mutex.Unlock()
 			}
 			return nil

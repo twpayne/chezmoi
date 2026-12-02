@@ -3,14 +3,14 @@
 package cmd
 
 import (
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 type help struct {
 	longHelp   string
 	example    string
-	longFlags  chezmoiset.Set[string]
-	shortFlags chezmoiset.Set[string]
+	longFlags  set.Set[string]
+	shortFlags set.Set[string]
 }
 
 var helps = map[string]*help{
@@ -25,7 +25,7 @@ var helps = map[string]*help{
 			"  chezmoi add ~/.ssh/id_rsa --encrypt\n" +
 			"  chezmoi add ~/.vim --recursive\n" +
 			"  chezmoi add ~/.oh-my-zsh --exact --recursive",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"autotemplate",
 			"create",
 			"encrypt",
@@ -42,7 +42,7 @@ var helps = map[string]*help{
 			"template",
 			"template-symlinks",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"T",
 			"a",
 			"f",
@@ -67,11 +67,11 @@ var helps = map[string]*help{
 			"  chezmoi age-keygen\n" +
 			"  chezmoi age-keygen -o identity.txt\n" +
 			"  chezmoi age-keygen -y identity.txt",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"convert",
 			"pq",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"y",
 		),
 	},
@@ -85,7 +85,7 @@ var helps = map[string]*help{
 			"  chezmoi apply\n" +
 			"  chezmoi apply --dry-run --verbose\n" +
 			"  chezmoi apply ~/.bashrc",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"init",
@@ -93,7 +93,7 @@ var helps = map[string]*help{
 			"recursive",
 			"source-path",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"i",
 			"r",
@@ -108,7 +108,7 @@ var helps = map[string]*help{
 			"  chezmoi archive | tar tvf -\n" +
 			"  chezmoi archive --output=dotfiles.tar.gz\n" +
 			"  chezmoi archive --output=dotfiles.zip",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"format",
 			"gzip",
@@ -117,7 +117,7 @@ var helps = map[string]*help{
 			"parent-dirs",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"f",
 			"i",
@@ -208,10 +208,10 @@ var helps = map[string]*help{
 			"  chezmoi chattr private,template ~/.netrc\n" +
 			"  chezmoi chattr -- -x ~/.zshrc\n" +
 			"  chezmoi chattr +create,+private ~/.kube/config",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"r",
 		),
 	},
@@ -229,10 +229,10 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi data\n" +
 			"  chezmoi data --format=yaml",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"format",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"f",
 		),
 	},
@@ -246,11 +246,11 @@ var helps = map[string]*help{
 		longHelp: "" +
 			"  Remove target from the source state, the destination directory, and the\n" +
 			"  state.",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"force",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"r",
 		),
 	},
@@ -272,7 +272,7 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi diff\n" +
 			"  chezmoi diff ~/.bashrc",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"init",
@@ -282,7 +282,7 @@ var helps = map[string]*help{
 			"reverse",
 			"script-contents",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"i",
 			"r",
@@ -299,7 +299,7 @@ var helps = map[string]*help{
 			"  Check for potential problems.",
 		example: "" +
 			"  chezmoi doctor",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"check",
 			"no-network",
 		),
@@ -311,7 +311,7 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi dump ~/.bashrc\n" +
 			"  chezmoi dump --format=yaml",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"format",
 			"include",
@@ -319,7 +319,7 @@ var helps = map[string]*help{
 			"parent-dirs",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"f",
 			"i",
@@ -332,10 +332,10 @@ var helps = map[string]*help{
 			"  Dump the configuration.",
 		example: "" +
 			"  chezmoi dump-config",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"format",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"f",
 		),
 	},
@@ -358,7 +358,7 @@ var helps = map[string]*help{
 			"  chezmoi edit ~/.bashrc\n" +
 			"  chezmoi edit ~/.bashrc --apply\n" +
 			"  chezmoi edit",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"apply",
 			"exclude",
 			"hardlink",
@@ -366,7 +366,7 @@ var helps = map[string]*help{
 			"init",
 			"watch",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"a",
 			"i",
 			"x",
@@ -414,7 +414,7 @@ var helps = map[string]*help{
 			"  echo '{{ .chezmoi | toJson }}' | chezmoi execute-template\n" +
 			"  chezmoi execute-template --init --promptString email=me@home.org < ~/.\n" +
 			"local/share/chezmoi/.chezmoi.toml.tmpl",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"file",
 			"init",
 			"left-delimiter",
@@ -427,7 +427,7 @@ var helps = map[string]*help{
 			"stdinisatty",
 			"with-stdin",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"f",
 			"i",
 			"p",
@@ -477,11 +477,11 @@ var helps = map[string]*help{
 			"  Print the list of entries ignored by chezmoi.",
 		example: "" +
 			"  chezmoi ignored",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"nul-path-separator",
 			"tree",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"0",
 			"t",
 		),
@@ -502,7 +502,7 @@ var helps = map[string]*help{
 			"  mkdir -p $(chezmoi source-path)/dot_oh-my-zsh\n" +
 			"  chezmoi import --strip-components 1 --destination ~/.oh-my-zsh ${TMPDIR}/oh-my-\n" +
 			"zsh-master.tar.gz",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"destination",
 			"exact",
 			"exclude",
@@ -510,7 +510,7 @@ var helps = map[string]*help{
 			"remove-destination",
 			"strip-components",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"d",
 			"i",
 			"r",
@@ -561,7 +561,7 @@ var helps = map[string]*help{
 			"  chezmoi init user/dots\n" +
 			"  chezmoi init codeberg.org/user\n" +
 			"  chezmoi init gitlab.com/user",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"apply",
 			"branch",
 			"config-path",
@@ -586,7 +586,7 @@ var helps = map[string]*help{
 			"ssh",
 			"tag",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"C",
 			"P",
 			"a",
@@ -624,7 +624,7 @@ var helps = map[string]*help{
 			"  chezmoi managed -i dirs,files\n" +
 			"  chezmoi managed -i files ~/.config\n" +
 			"  chezmoi managed --exclude=encrypted --path-style=source-relative",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"format",
 			"include",
@@ -632,7 +632,7 @@ var helps = map[string]*help{
 			"path-style",
 			"tree",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"0",
 			"f",
 			"i",
@@ -668,11 +668,11 @@ var helps = map[string]*help{
 			"  target state. The merge is performed with chezmoi merge.",
 		example: "" +
 			"  chezmoi merge-all",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"init",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"r",
 		),
 	},
@@ -687,11 +687,11 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi purge\n" +
 			"  chezmoi purge --force",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"binary",
 			"force",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 		),
 	},
@@ -715,13 +715,13 @@ var helps = map[string]*help{
 			"  chezmoi re-add\n" +
 			"  chezmoi re-add ~/.bashrc\n" +
 			"  chezmoi re-add --recursive=false ~/.config/git",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"re-encrypt",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"i",
 			"r",
 			"x",
@@ -750,11 +750,11 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi ssh $HOSTNAME $YOUR_GITHUB_USERNAME\n" +
 			"  chezmoi ssh $HOSTNAME -- --one-shot $YOUR_GITHUB_USERNAME",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"package-manager",
 			"shell",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"p",
 			"s",
 		),
@@ -791,7 +791,7 @@ var helps = map[string]*help{
 			"   R            | Run         | Not applicable     | Script will be run",
 		example: "" +
 			"  chezmoi status",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"init",
@@ -799,7 +799,7 @@ var helps = map[string]*help{
 			"path-style",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"i",
 			"p",
@@ -828,14 +828,14 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi unmanaged\n" +
 			"  chezmoi unmanaged ~/.config/chezmoi ~/.ssh",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"nul-path-separator",
 			"path-style",
 			"tree",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"0",
 			"i",
 			"p",
@@ -853,7 +853,7 @@ var helps = map[string]*help{
 			"  useBuiltinGit is true or if git.command cannot be found in $PATH.",
 		example: "" +
 			"  chezmoi update",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"apply",
 			"exclude",
 			"include",
@@ -862,7 +862,7 @@ var helps = map[string]*help{
 			"recurse-submodules",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"a",
 			"i",
@@ -883,12 +883,12 @@ var helps = map[string]*help{
 			"  API, otherwise unauthenticated requests are used which are subject to\n" +
 			"  stricter rate limiting. Unauthenticated requests should be sufficient for\n" +
 			"  most cases.",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"executable",
 			"method",
 			"verbose",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"v",
 		),
 	},
@@ -900,14 +900,14 @@ var helps = map[string]*help{
 		example: "" +
 			"  chezmoi verify\n" +
 			"  chezmoi verify ~/.bashrc",
-		longFlags: chezmoiset.New(
+		longFlags: set.Of(
 			"exclude",
 			"include",
 			"init",
 			"parent-dirs",
 			"recursive",
 		),
-		shortFlags: chezmoiset.New(
+		shortFlags: set.Of(
 			"P",
 			"i",
 			"r",

@@ -3,14 +3,14 @@
 package cmd
 
 import (
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 type help struct {
 	longHelp   string
 	example    string
-	longFlags  chezmoiset.Set[string]
-	shortFlags chezmoiset.Set[string]
+	longFlags  set.Set[string]
+	shortFlags set.Set[string]
 }
 
 var helps = map[string]*help{
@@ -25,10 +25,10 @@ var helps = map[string]*help{
 			{{ $value.Example | splitAndQuoteLines }},
 {{- end }}
 {{- if $value.LongFlags }}
-		longFlags: chezmoiset.New({{ $value.LongFlags | quoteElementsOnePerLine }}),
+		longFlags: set.Of({{ $value.LongFlags | quoteElementsOnePerLine }}),
 {{- end }}
 {{- if $value.ShortFlags }}
-		shortFlags: chezmoiset.New({{ $value.ShortFlags | quoteElementsOnePerLine }}),
+		shortFlags: set.Of({{ $value.ShortFlags | quoteElementsOnePerLine }}),
 {{- end }}
 	},
 {{- end }}

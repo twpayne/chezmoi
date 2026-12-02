@@ -17,7 +17,7 @@ import (
 	"github.com/twpayne/go-xdg/v6"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
@@ -25,13 +25,13 @@ func TestConfigFileFieldTagNamesMatch(t *testing.T) {
 	expectedTags := []string{"json", "mapstructure", "yaml"}
 	for _, field := range reflect.VisibleFields(reflect.TypeFor[ConfigFile]()) {
 		t.Run(field.Name, func(t *testing.T) {
-			tagValues := chezmoiset.New[string]()
+			tagValues := set.Of[string]()
 			for _, tagName := range expectedTags {
 				tagValue, ok := field.Tag.Lookup(tagName)
 				assert.True(t, ok, "missing %s tag", tagName)
-				tagValues.Add(tagValue)
+				tagValues.Insert(tagValue)
 			}
-			elements := slices.Sorted(tagValues.Elements())
+			elements := slices.Sorted(tagValues.All())
 			assert.Equal(t, []string{elements[0]}, elements, "inconsistent tag values")
 		})
 	}

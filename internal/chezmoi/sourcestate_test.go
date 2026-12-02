@@ -19,7 +19,7 @@ import (
 	vfs "github.com/twpayne/go-vfs/v5"
 	"github.com/twpayne/go-vfs/v5/vfst"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
@@ -491,7 +491,7 @@ func TestSourceStateAdd(t *testing.T) {
 			},
 			addOptions: AddOptions{
 				Exact:               true,
-				ExactTargetRelPaths: chezmoiset.New(NewRelPath(".dir/subdir")),
+				ExactTargetRelPaths: set.Of(NewRelPath(".dir/subdir")),
 				Filter:              NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
@@ -2292,7 +2292,7 @@ func withIgnore(ignore *PatternSet) SourceStateOption {
 func withIgnoredRelPathStrs(relPathStrs ...string) SourceStateOption {
 	return func(s *SourceState) {
 		for _, relPathStr := range relPathStrs {
-			s.ignoredRelPaths.Add(NewRelPath(relPathStr))
+			s.ignoredRelPaths.Insert(NewRelPath(relPathStr))
 		}
 	}
 }

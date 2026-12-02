@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 const (
@@ -240,9 +240,9 @@ func (c *Config) runAddCmd(cmd *cobra.Command, args []string, sourceState *chezm
 	// Build exact target paths set from the original args when --exact is used.
 	// This ensures only explicitly specified paths (and their descendants) get
 	// the exact_ prefix, not implicitly-added parent directories.
-	var exactTargetRelPaths chezmoiset.Set[chezmoi.RelPath]
+	var exactTargetRelPaths set.Set[chezmoi.RelPath]
 	if c.Add.exact {
-		exactTargetRelPaths = chezmoiset.New[chezmoi.RelPath]()
+		exactTargetRelPaths = set.Of[chezmoi.RelPath]()
 		for _, arg := range args {
 			destAbsPath, err := chezmoi.NormalizePath(arg)
 			if err != nil {
@@ -252,7 +252,7 @@ func (c *Config) runAddCmd(cmd *cobra.Command, args []string, sourceState *chezm
 			if err != nil {
 				return err
 			}
-			exactTargetRelPaths.Add(targetRelPath)
+			exactTargetRelPaths.Insert(targetRelPath)
 		}
 	}
 

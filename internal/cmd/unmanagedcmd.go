@@ -8,7 +8,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 type unmanagedCmdConfig struct {
@@ -48,18 +48,18 @@ func (c *Config) runUnmanagedCmd(cmd *cobra.Command, args []string, sourceState 
 	if len(args) == 0 {
 		absPaths = append(absPaths, c.DestDirAbsPath)
 	} else {
-		argsAbsPaths := chezmoiset.New[chezmoi.AbsPath]()
+		argsAbsPaths := set.Of[chezmoi.AbsPath]()
 		for _, arg := range args {
 			argAbsPath, err := chezmoi.NormalizePath(arg)
 			if err != nil {
 				return err
 			}
-			argsAbsPaths.Add(argAbsPath)
+			argsAbsPaths.Insert(argAbsPath)
 		}
-		absPaths = slices.Sorted(argsAbsPaths.Elements())
+		absPaths = slices.Sorted(argsAbsPaths.All())
 	}
 
-	unmanagedRelPaths := chezmoiset.New[chezmoi.RelPath]()
+	unmanagedRelPaths := set.Of[chezmoi.RelPath]()
 	walkFunc := func(destAbsPath chezmoi.AbsPath, fileInfo fs.FileInfo, err error) error {
 		if err != nil {
 			c.errorf("%s: %v\n", destAbsPath, err)
@@ -80,7 +80,7 @@ func (c *Config) runUnmanagedCmd(cmd *cobra.Command, args []string, sourceState 
 		ignored := sourceState.Ignore(targetRelPath)
 		included := c.unmanaged.filter.IncludeFileInfo(fileInfo)
 		if !managed && !ignored && included {
-			unmanagedRelPaths.Add(targetRelPath)
+			unmanagedRelPaths.Insert(targetRelPath)
 		}
 		if fileInfo.IsDir() {
 			switch {
@@ -104,7 +104,7 @@ func (c *Config) runUnmanagedCmd(cmd *cobra.Command, args []string, sourceState 
 		}
 	}
 
-	elements := slices.Collect(unmanagedRelPaths.Elements())
+	elements := slices.Collect(unmanagedRelPaths.All())
 	paths := make([]fmt.Stringer, 0, len(elements))
 	for relPath := range unmanagedRelPaths {
 		var path fmt.Stringer

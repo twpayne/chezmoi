@@ -15,7 +15,7 @@ import (
 
 	"github.com/goccy/go-yaml"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 var (
@@ -99,23 +99,23 @@ func run() error {
 	delete(supportedPlatforms, newPlatform("windows", "arm64"))
 
 	// Build set of platforms.
-	allPlatforms := chezmoiset.New[platform]()
+	allPlatforms := set.Of[platform]()
 	for _, build := range goreleaserConfig.Builds {
-		buildPlatforms := chezmoiset.New[platform]()
+		buildPlatforms := set.Of[platform]()
 		for _, goos := range build.GOOS {
 			for _, goarch := range build.GOARCH {
 				platform := newPlatform(goos, goarch)
 				if _, ok := supportedPlatforms[platform]; ok {
-					buildPlatforms.Add(platform)
+					buildPlatforms.Insert(platform)
 				}
 			}
 		}
-		buildPlatforms.Remove(build.Ignore...)
-		allPlatforms.AddSet(buildPlatforms)
+		buildPlatforms.DifferenceWith(set.Of(build.Ignore...))
+		allPlatforms.UnionWith(buildPlatforms)
 	}
 
 	// Sort platforms.
-	sortedPlatforms := slices.SortedFunc(allPlatforms.Elements(), func(a, b platform) int {
+	sortedPlatforms := slices.SortedFunc(allPlatforms.All(), func(a, b platform) int {
 		return cmp.Compare(a.String(), b.String())
 	})
 

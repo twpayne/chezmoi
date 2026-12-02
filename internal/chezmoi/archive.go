@@ -17,7 +17,7 @@ import (
 	"github.com/nwaples/rardecode/v2"
 	"github.com/ulikunitz/xz"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 // An ArchiveFormat is an archive format and implements the
@@ -159,7 +159,7 @@ func walkArchiveRar(r io.Reader, f WalkArchiveFunc) error {
 	}
 
 	// Process a single header. Remember skipped directories.
-	skippedDirs := chezmoiset.New[RelPath]()
+	skippedDirs := set.Of[RelPath]()
 	processHeader := func(header *rardecode.FileHeader) error {
 		relPath, err := NewUntrustedRelPath(strings.TrimSuffix(header.Name, "/"))
 		if err != nil {
@@ -170,7 +170,7 @@ func walkArchiveRar(r io.Reader, f WalkArchiveFunc) error {
 		}
 		switch err := f(relPath, RARFileInfo{FileHeader: header}, rarReader, ""); {
 		case errors.Is(err, fs.SkipDir):
-			skippedDirs.Add(relPath)
+			skippedDirs.Insert(relPath)
 			return fs.SkipDir
 		case err != nil:
 			return err

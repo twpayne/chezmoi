@@ -18,7 +18,7 @@ import (
 	"github.com/charmbracelet/glamour/styles"
 
 	"chezmoi.io/chezmoi/v2/assets/chezmoi.io/docs/reference/commands"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 //go:embed helps.go.tmpl
@@ -27,8 +27,8 @@ var helpsGoTmpl string
 type help struct {
 	LongHelp   string
 	Example    string
-	LongFlags  chezmoiset.Set[string]
-	ShortFlags chezmoiset.Set[string]
+	LongFlags  set.Set[string]
+	ShortFlags set.Set[string]
 }
 
 var (
@@ -92,11 +92,11 @@ func run() error {
 	}
 
 	funcMap := template.FuncMap{
-		"quoteElementsOnePerLine": func(s chezmoiset.Set[string]) string {
-			if s.IsEmpty() {
+		"quoteElementsOnePerLine": func(s set.Set[string]) string {
+			if s.Len() == 0 {
 				return ""
 			}
-			elements := slices.Sorted(s.Elements())
+			elements := slices.Sorted(s.All())
 			quotedElementLines := make([]string, len(elements))
 			for i, element := range elements {
 				quotedElementLines[i] = "\n" + strconv.Quote(element) + ","
@@ -167,8 +167,8 @@ func extractHelp(command string, data []byte, longHelpTermRenderer, exampleTermR
 	state := stateReadTitle
 	var longHelpLines []string
 	var exampleLines []string
-	longFlags := chezmoiset.New[string]()
-	shortFlags := chezmoiset.New[string]()
+	longFlags := set.Of[string]()
+	shortFlags := set.Of[string]()
 
 	stateChange := func(line string, state *stateType) bool {
 		switch {
@@ -216,9 +216,9 @@ func extractHelp(command string, data []byte, longHelpTermRenderer, exampleTermR
 			if !stateChange(line, &state) {
 				if m := helpFlagsRegexp.FindStringSubmatch(line); m != nil {
 					if m[1] != "" {
-						shortFlags.Add(m[1])
+						shortFlags.Insert(m[1])
 					}
-					longFlags.Add(m[2])
+					longFlags.Insert(m[2])
 				}
 			}
 		default:

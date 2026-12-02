@@ -21,7 +21,7 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoierrors"
 	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 const readSourceStateHookName = "read-source-state"
@@ -113,14 +113,14 @@ func Main(versionInfo VersionInfo, args []string) int {
 // components removed.
 func deDuplicateError(err error) string {
 	components := deDuplicateErrorRegexpFunc().Split(err.Error(), -1)
-	seenComponents := chezmoiset.NewWithCapacity[string](len(components))
+	seenComponents := set.Of[string]()
 	uniqueComponents := make([]string, 0, len(components))
 	for _, component := range components {
 		if seenComponents.Contains(component) {
 			continue
 		}
 		uniqueComponents = append(uniqueComponents, component)
-		seenComponents.Add(component)
+		seenComponents.Insert(component)
 	}
 	return strings.Join(uniqueComponents, ": ")
 }

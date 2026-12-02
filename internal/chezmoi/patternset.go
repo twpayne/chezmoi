@@ -10,7 +10,7 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 	"github.com/twpayne/go-vfs/v5"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 type PatternSetIncludeType bool
@@ -30,15 +30,15 @@ const (
 
 // An PatternSet is a set of patterns.
 type PatternSet struct {
-	IncludePatterns chezmoiset.Set[string]
-	ExcludePatterns chezmoiset.Set[string]
+	IncludePatterns set.Set[string]
+	ExcludePatterns set.Set[string]
 }
 
 // NewPatternSet returns a new patternSet.
 func NewPatternSet() *PatternSet {
 	return &PatternSet{
-		IncludePatterns: chezmoiset.New[string](),
-		ExcludePatterns: chezmoiset.New[string](),
+		IncludePatterns: set.Of[string](),
+		ExcludePatterns: set.Of[string](),
 	}
 }
 
@@ -49,22 +49,22 @@ func (ps *PatternSet) Add(pattern string, include PatternSetIncludeType) error {
 	}
 	switch include {
 	case PatternSetInclude:
-		ps.IncludePatterns.Add(pattern)
+		ps.IncludePatterns.Insert(pattern)
 	case PatternSetExclude:
-		ps.ExcludePatterns.Add(pattern)
+		ps.ExcludePatterns.Insert(pattern)
 	}
 	return nil
 }
 
 // Glob returns all matches in fileSystem.
 func (ps *PatternSet) Glob(fileSystem vfs.FS, prefix string) ([]string, error) {
-	allMatches := chezmoiset.New[string]()
+	allMatches := set.Of[string]()
 	for includePattern := range ps.IncludePatterns {
 		matches, err := Glob(fileSystem, filepath.ToSlash(prefix+includePattern))
 		if err != nil {
 			return nil, err
 		}
-		allMatches.Add(matches...)
+		allMatches.UnionWith(set.Of(matches...))
 	}
 	for match := range allMatches {
 		for excludePattern := range ps.ExcludePatterns {
@@ -73,11 +73,11 @@ func (ps *PatternSet) Glob(fileSystem vfs.FS, prefix string) ([]string, error) {
 				return nil, err
 			}
 			if exclude {
-				allMatches.Remove(match)
+				allMatches.Delete(match)
 			}
 		}
 	}
-	sortedMatches := slices.Sorted(allMatches.Elements())
+	sortedMatches := slices.Sorted(allMatches.All())
 	for i, match := range sortedMatches {
 		sortedMatches[i] = filepath.ToSlash(match)[len(prefix):]
 	}
@@ -90,8 +90,8 @@ func (ps *PatternSet) LogValue() slog.Value {
 		return slog.Value{}
 	}
 	return slog.GroupValue(
-		slog.Any("includePatterns", slices.Sorted(ps.IncludePatterns.Elements())),
-		slog.Any("excludePatterns", slices.Sorted(ps.ExcludePatterns.Elements())),
+		slog.Any("includePatterns", slices.Sorted(ps.IncludePatterns.All())),
+		slog.Any("excludePatterns", slices.Sorted(ps.ExcludePatterns.All())),
 	)
 }
 

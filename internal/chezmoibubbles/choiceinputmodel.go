@@ -8,7 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 type ChoiceInputModel struct {
@@ -25,10 +25,10 @@ func NewChoiceInputModel(prompt string, choices []string, defaultValue *string) 
 	if defaultValue != nil {
 		textInput.Placeholder += ", default " + *defaultValue
 	}
-	allAbbreviations := chezmoiset.New[string]()
+	allAbbreviations := set.Of[string]()
 	for _, choice := range choices {
 		for i := range choice {
-			allAbbreviations.Add(choice[:i+1])
+			allAbbreviations.Insert(choice[:i+1])
 		}
 	}
 	textInput.Validate = func(s string) error {

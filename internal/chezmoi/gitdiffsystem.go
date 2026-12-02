@@ -13,7 +13,7 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/format/diff"
 	vfs "github.com/twpayne/go-vfs/v5"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 // A GitDiffSystem wraps a System and logs all of the actions executed as a git
@@ -22,7 +22,7 @@ type GitDiffSystem struct {
 	system         System
 	dirAbsPath     AbsPath
 	filter         *EntryTypeFilter
-	removedEntries chezmoiset.Set[AbsPath]
+	removedEntries set.Set[AbsPath]
 	reverse        bool
 	scriptContents bool
 	textConvFunc   TextConvFunc
@@ -50,7 +50,7 @@ func NewGitDiffSystem(system System, w io.Writer, dirAbsPath AbsPath, options *G
 		system:         system,
 		dirAbsPath:     dirAbsPath,
 		filter:         options.Filter,
-		removedEntries: chezmoiset.New[AbsPath](),
+		removedEntries: set.Of[AbsPath](),
 		reverse:        options.Reverse,
 		scriptContents: options.ScriptContents,
 		textConvFunc:   options.TextConvFunc,
@@ -187,7 +187,7 @@ func (s *GitDiffSystem) Remove(name AbsPath) error {
 	if err := s.system.Remove(name); err != nil {
 		return err
 	}
-	s.removedEntries.Add(name)
+	s.removedEntries.Insert(name)
 	return nil
 }
 
@@ -201,7 +201,7 @@ func (s *GitDiffSystem) RemoveAll(name AbsPath) error {
 	if err := s.system.RemoveAll(name); err != nil {
 		return err
 	}
-	s.removedEntries.Add(name)
+	s.removedEntries.Insert(name)
 	return nil
 }
 
@@ -252,7 +252,7 @@ func (s *GitDiffSystem) Rename(oldPath, newPath AbsPath) error {
 	if err := s.system.Rename(oldPath, newPath); err != nil {
 		return err
 	}
-	s.removedEntries.Add(oldPath)
+	s.removedEntries.Insert(oldPath)
 	return nil
 }
 
@@ -381,7 +381,7 @@ func (s *GitDiffSystem) encodeDiff(absPath AbsPath, toData []byte, toMode fs.Fil
 }
 
 func (s *GitDiffSystem) isRemoved(absPath AbsPath) bool {
-	if s.removedEntries.IsEmpty() {
+	if s.removedEntries.Len() == 0 {
 		return false
 	}
 	if s.removedEntries.Contains(absPath) {

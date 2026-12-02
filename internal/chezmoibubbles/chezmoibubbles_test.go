@@ -6,10 +6,10 @@ import (
 	"github.com/alecthomas/assert/v2"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
-var keyTypes = chezmoiset.New(
+var keyTypes = set.Of(
 	tea.KeyCtrlC,
 	tea.KeyEnter,
 	tea.KeyEsc,

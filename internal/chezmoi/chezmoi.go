@@ -21,7 +21,7 @@ import (
 	"golang.org/x/crypto/ripemd160" //nolint:staticcheck
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
-	"chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
 var (
@@ -83,7 +83,7 @@ var (
 )
 
 // knownPrefixedFiles is a set of known filenames with the .chezmoi prefix.
-var knownPrefixedFiles = chezmoiset.New(
+var knownPrefixedFiles = set.Of(
 	Prefix+".json"+TemplateSuffix,
 	Prefix+".toml"+TemplateSuffix,
 	Prefix+".yaml"+TemplateSuffix,
@@ -105,7 +105,7 @@ var knownPrefixedFiles = chezmoiset.New(
 )
 
 // knownPrefixedDirs is a set of known dirnames with the .chezmoi prefix.
-var knownPrefixedDirs = chezmoiset.New(
+var knownPrefixedDirs = set.Of(
 	TemplatesDirName,
 	dataName,
 	externalsDirName,
@@ -114,7 +114,7 @@ var knownPrefixedDirs = chezmoiset.New(
 
 // knownTargetFiles is a set of known target files that should not be managed
 // directly.
-var knownTargetFiles = chezmoiset.New(
+var knownTargetFiles = set.Of(
 	"chezmoi.json",
 	"chezmoi.toml",
 	"chezmoi.yaml",
