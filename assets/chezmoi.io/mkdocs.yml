@@ -217,6 +217,7 @@ nav:
       - exec: reference/templates/functions/exec.md
       - findExecutable: reference/templates/functions/findExecutable.md
       - findOneExecutable: reference/templates/functions/findOneExecutable.md
+      - formatJsonc: reference/templates/functions/formatJsonc.md
       - fromIni: reference/templates/functions/fromIni.md
       - fromJson: reference/templates/functions/fromJson.md
       - fromJsonc: reference/templates/functions/fromJsonc.md
@@ -238,6 +239,8 @@ nav:
       - mozillaInstallHash: reference/templates/functions/mozillaInstallHash.md
       - output: reference/templates/functions/output.md
       - outputList: reference/templates/functions/outputList.md
+      - parseJsonc: reference/templates/functions/parseJsonc.md
+      - patchJsonc: reference/templates/functions/patchJsonc.md
       - pruneEmptyDicts: reference/templates/functions/pruneEmptyDicts.md
       - quoteList: reference/templates/functions/quoteList.md
       - replaceAllRegex: reference/templates/functions/replaceAllRegex.md
