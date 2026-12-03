@@ -21,6 +21,7 @@ removelink() {
 		LINK_DEST="${LINK_DEST%??}"
 		rm -- "${1}"
 		printf '%s ==> %s\t' "${LINK_DEST}" "${1}" >&2
+		# shellcheck disable=SC2336
 		if cp -r -- "${LINK_DEST}" "${1}"; then
 			printf 'Done\n' >&2
 		else
