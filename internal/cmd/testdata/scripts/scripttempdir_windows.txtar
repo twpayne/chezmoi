@@ -1,0 +1,12 @@
+[!windows] skip 'Windows only'
+
+# test that scriptTempDir is respected on Windows
+expandenv $CHEZMOISOURCEDIR/.chezmoi.toml.tmpl
+exec chezmoi init
+exec chezmoi apply
+stdout script-tmp
+
+-- home/user/.local/share/chezmoi/.chezmoi.toml.tmpl --
+scriptTempDir = {{ `$WORK/script-tmp` | toToml }}
+-- home/user/.local/share/chezmoi/run_scriptdir.bat --
+echo %0
