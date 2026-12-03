@@ -148,41 +148,41 @@ fi
 Some programs modify their configuration files. When you next run
 `chezmoi apply`, any modifications made by the program will be lost.
 
-You can track changes to these files by replacing with a symlink back to a file
-in your source directory, which is under version control. Here is a worked
-example for VSCode's `settings.json` on Linux:
+You can make specific changes to a file using a [`modify_`
+script][modify-script], and specifically a `modify_` template.
 
-Copy the configuration file to your source directory:
+Here is worked example for Visual Studio Code's `settings.json` on Linux.
 
-```sh
-cp ~/.config/Code/User/settings.json $(chezmoi source-path)
-```
-
-Tell chezmoi to ignore this file:
+Add VSCode's `settings.json` to chezmoi and make it a `modify_` script:
 
 ```sh
-echo settings.json >> $(chezmoi source-path)/.chezmoiignore
+chezmoi add ~/.config/Code/User/settings.json
+chezmoi chattr +modify ~/.config/Code/User/settings.json
 ```
 
-Tell chezmoi that `~/.config/Code/User/settings.json` should be a symlink to the
-file in your source directory:
+Edit the `modify_` script:
 
 ```sh
-mkdir -p $(chezmoi source-path)/private_dot_config/private_Code/User
-echo -n "{{ .chezmoi.sourceDir }}/settings.json" > $(chezmoi source-path)/private_dot_config/private_Code/User/symlink_settings.json.tmpl
+chezmoi edit ~/.config/Code/User/settings.json
 ```
 
-The prefix `private_` is used because the `~/.config` and `~/.config/Code`
-directories are private by default.
+and replace the contents with
 
-Apply the changes:
-
-```sh
-chezmoi apply -v
+```text
+{{- /* chezmoi:modify-template */ -}}
+{{- .chezmoi.stdin | default "{}" | parseJsonc | patchJsonc `[
+        { "op": "add", "path": "/terminal.integrated.fontFamily", "value": "FiraCode Nerd Font Mono" },
+    ]` | formatJsonc -}}
 ```
 
-Now, when the program modifies its configuration file it will modify the file in
-the source state instead.
+Change the contents of the patch to your preferences using the [RFC
+6902][rfc6902] format.
+
+Now, when you run `chezmoi apply`, `chezmoi diff`, or `chezmoi status`, chezmoi
+will patch `settings.json` with the explicit changes you list.
+
+For KDE `.ini` files, consider using
+[chezmoi_modify_manager][chezmoi_modify_manager].
 
 ## Populate `~/.ssh/authorized_keys` with your public SSH keys from GitHub
 
@@ -199,3 +199,5 @@ populating your `~/.ssh/authorized_keys`. Put the following in your
 [chezmoi_modify_manager]: https://github.com/VorpalBlade/chezmoi_modify_manager
 [add-command]: /reference/commands/add.md
 [apply-command]: /reference/commands/apply.md
+[modify-script]: /reference/target-types.md#modify-file
+[rfc6902]: https://www.rfc-editor.org/rfc/rfc6902.html
