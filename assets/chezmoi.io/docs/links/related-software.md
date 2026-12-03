@@ -15,8 +15,8 @@ A NeoVim plugin that integrates with chezmoi.
 
 #### [`github.com/dirichy/vimoi.nvim`](https://github.com/dirichy/vimoi.nvim) { id="dirichy/vimoi.nvim" }
 
-Edit chezmoi-managed files in Neovim with template-aware diff, preview and
-re-add.
+Template-aware editing for chezmoi in Neovim, with host language tooling, live
+preview, and bidirectional diff and merge.
 
 #### [`github.com/GianniBYoung/chezmoi-telescope.nvim`](https://github.com/GianniBYoung/chezmoi-telescope.nvim) { id="GianniBYoung/chezmoi-telescope.nvim" }
 
