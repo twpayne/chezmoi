@@ -27,7 +27,9 @@ func RealSystemWithSafe(safe bool) RealSystemOption {
 // RealSystemWithScriptTempDir sets the script temporary directory of the
 // RealSystem.
 func RealSystemWithScriptTempDir(scriptTempDir AbsPath) RealSystemOption {
-	return func(s *RealSystem) {}
+	return func(s *RealSystem) {
+		s.scriptTempDir = scriptTempDir
+	}
 }
 
 // NewRealSystem returns a System that acts on fs.
