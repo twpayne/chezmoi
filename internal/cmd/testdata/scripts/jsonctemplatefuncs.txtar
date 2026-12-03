@@ -1,0 +1,20 @@
+# test parseJsonc and patchJsonc template functions
+exec chezmoi apply
+cmp $HOME/.config/Code/User/settings.json golden/settings.json
+
+-- golden/settings.json --
+{
+	"key":                            1, // Comment
+	"terminal.integrated.fontFamily": "FiraCode Nerd Font Mono",
+	"window.titleBarStyle":           "custom",
+}
+-- home/user/.config/Code/User/settings.json --
+{
+	"key": 1 // Comment
+}
+-- home/user/.local/share/chezmoi/dot_config/Code/User/modify_settings.json --
+{{- /* chezmoi:modify-template */ -}}
+{{- .chezmoi.stdin | default "{}" | parseJsonc | patchJsonc `[
+        { "op": "add", "path": "/terminal.integrated.fontFamily", "value": "FiraCode Nerd Font Mono" },
+        { "op": "add", "path": "/window.titleBarStyle", "value": "custom" },
+    ]` | formatJsonc -}}
