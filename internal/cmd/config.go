@@ -492,6 +492,7 @@ func newConfig(options ...configOption) (*Config, error) {
 	// it needs a *cobra.Command, which we don't yet have.
 	for key, value := range map[string]any{
 		"abortEmpty":                  chezmoi.AbortEmptyTemplateFunc,
+		"addValueAtPathJsonc":         c.addValueAtPathJsoncTemplateFunc,
 		"awsSecretsManager":           c.awsSecretsManagerTemplateFunc,
 		"awsSecretsManagerRaw":        c.awsSecretsManagerRawTemplateFunc,
 		"azureKeyVault":               c.azureKeyVaultTemplateFunc,
@@ -578,6 +579,8 @@ func newConfig(options ...configOption) (*Config, error) {
 		"rbw":                         c.rbwTemplateFunc,
 		"rbwFields":                   c.rbwFieldsTemplateFunc,
 		"replaceAllRegex":             c.replaceAllRegexTemplateFunc,
+		"removeValueAtPathJsonc":      c.removeValueAtPathJsoncTemplateFunc,
+		"replaceValueAtPathJsonc":     c.replaceValueAtPathJsoncTemplateFunc,
 		"secret":                      c.secretTemplateFunc,
 		"secretJSON":                  c.secretJSONTemplateFunc,
 		"setValueAtPath":              c.setValueAtPathTemplateFunc,

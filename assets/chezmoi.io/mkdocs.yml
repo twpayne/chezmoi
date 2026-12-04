@@ -206,6 +206,7 @@ nav:
     - Functions:
       - reference/templates/functions/index.md
       - abortEmpty: reference/templates/functions/abortEmpty.md
+      - addValueAtPathJsonc: reference/templates/functions/addValueAtPathJsonc.md
       - comment: reference/templates/functions/comment.md
       - completion: reference/templates/functions/completion.md
       - debugf: reference/templates/functions/debugf.md
@@ -243,7 +244,9 @@ nav:
       - patchJsonc: reference/templates/functions/patchJsonc.md
       - pruneEmptyDicts: reference/templates/functions/pruneEmptyDicts.md
       - quoteList: reference/templates/functions/quoteList.md
+      - removeValueAtPathJsonc: reference/templates/functions/removeValueAtPathJsonc.md
       - replaceAllRegex: reference/templates/functions/replaceAllRegex.md
+      - replaceValueAtPathJsonc: reference/templates/functions/replaceValueAtPathJsonc.md
       - setValueAtPath: reference/templates/functions/setValueAtPath.md
       - shellQuote: reference/templates/functions/shellQuote.md
       - shellQuoteList: reference/templates/functions/shellQuoteList.md
