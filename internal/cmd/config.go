@@ -1196,9 +1196,9 @@ func (c *Config) defaultPreApplyFunc(
 			"quit",
 		)
 		if targetDirty {
-			promptText = fmt.Sprintf("%s has changed since chezmoi last wrote it", targetRelPath)
+			promptText = fmt.Sprintf("%s has changed since chezmoi last wrote it; action", targetRelPath)
 		} else {
-			promptText = fmt.Sprintf("%s already exists", targetRelPath)
+			promptText = fmt.Sprintf("%s already exists; action", targetRelPath)
 		}
 	}
 
