@@ -170,13 +170,13 @@ and replace the contents with
 
 ```text
 {{- /* chezmoi:modify-template */ -}}
-{{- .chezmoi.stdin | default "{}" | parseJsonc | patchJsonc `[
-        { "op": "add", "path": "/terminal.integrated.fontFamily", "value": "FiraCode Nerd Font Mono" },
-    ]` | formatJsonc -}}
+{{- .chezmoi.stdin | default "{}" | parseJsonc
+    | addValueAtPathJsonc "/terminal.integrated.fontFamily" "FiraCode Nerd Font Mono"
+    | formatJsonc -}}
 ```
 
-Change the contents of the patch to your preferences using the [RFC
-6902][rfc6902] format.
+Other modifications to `settings.json` can be made with chezmoi's [JSONC
+functions][jsonc-functions].
 
 Now, when you run `chezmoi apply`, `chezmoi diff`, or `chezmoi status`, chezmoi
 will patch `settings.json` with the explicit changes you list.
@@ -199,5 +199,5 @@ populating your `~/.ssh/authorized_keys`. Put the following in your
 [chezmoi_modify_manager]: https://github.com/VorpalBlade/chezmoi_modify_manager
 [add-command]: /reference/commands/add.md
 [apply-command]: /reference/commands/apply.md
+[jsonc-functions]: /reference/templates/jsonc-functions/index.md
 [modify-script]: /reference/target-types.md#modify-file
-[rfc6902]: https://www.rfc-editor.org/rfc/rfc6902.html
