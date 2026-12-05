@@ -6,7 +6,7 @@ import (
 	"github.com/alecthomas/assert/v2"
 )
 
-func TestCamelCaseToUpperSnakeCase(t *testing.T) {
+func TestToUpperSnakeCase(t *testing.T) {
 	for _, tc := range []struct {
 		s        string
 		expected string
@@ -29,7 +29,7 @@ func TestCamelCaseToUpperSnakeCase(t *testing.T) {
 		},
 	} {
 		t.Run(tc.s, func(t *testing.T) {
-			actual := camelCaseToUpperSnakeCase(tc.s)
+			actual := toUpperSnakeCase(tc.s)
 			assert.Equal(t, tc.expected, actual)
 		})
 	}
