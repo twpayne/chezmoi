@@ -170,9 +170,9 @@ and replace the contents with
 
 ```text
 {{- /* chezmoi:modify-template */ -}}
-{{- .chezmoi.stdin | default "{}" | parseJsonc | patchJsonc `[
-        { "op": "add", "path": "/terminal.integrated.fontFamily", "value": "FiraCode Nerd Font Mono" },
-    ]` | formatJsonc -}}
+{{- .chezmoi.stdin | default "{}" | parseJsonc
+    | addValueAtPathJsonc "/terminal.integrated.fontFamily" "FiraCode Nerd Font Mono"
+    | formatJsonc -}}
 ```
 
 Change the contents of the patch to your preferences using the [RFC
