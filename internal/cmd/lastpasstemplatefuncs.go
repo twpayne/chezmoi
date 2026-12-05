@@ -6,9 +6,9 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"unicode"
 
 	"github.com/coreos/go-semver/semver"
+	"github.com/huandu/xstrings"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
@@ -85,9 +85,7 @@ func lastpassParseNote(note string) map[string]string {
 	for line := range strings.Lines(note) {
 		if m := lastpassParseNoteRegexpFunc().FindStringSubmatch(line); m != nil {
 			keyComponents := strings.Split(m[1], " ")
-			firstComponentRunes := []rune(keyComponents[0])
-			firstComponentRunes[0] = unicode.ToLower(firstComponentRunes[0])
-			keyComponents[0] = string(firstComponentRunes)
+			keyComponents[0] = xstrings.FirstRuneToLower(keyComponents[0])
 			key = strings.Join(keyComponents, "")
 			result[key] = m[2] + "\n"
 		} else {

@@ -3,9 +3,9 @@ package cmd
 import (
 	"fmt"
 	"strings"
-	"unicode"
 
 	"github.com/dustin/go-humanize/english"
+	"github.com/huandu/xstrings"
 
 	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
@@ -31,33 +31,9 @@ var (
 	}
 )
 
-// camelCaseToUpperSnakeCase converts a string in camelCase to UPPER_SNAKE_CASE.
-func camelCaseToUpperSnakeCase(s string) string {
-	if s == "" {
-		return ""
-	}
-
-	runes := []rune(s)
-	var wordBoundaries []int
-	for i, r := range runes[1:] {
-		if unicode.IsLower(runes[i]) && unicode.IsUpper(r) {
-			wordBoundaries = append(wordBoundaries, i+1)
-		}
-	}
-
-	if len(wordBoundaries) == 0 {
-		return strings.ToUpper(s)
-	}
-
-	wordBoundaries = append(wordBoundaries, len(runes))
-	words := make([]string, len(wordBoundaries))
-	prevWordBoundary := 0
-	for i, wordBoundary := range wordBoundaries {
-		word := string(runes[prevWordBoundary:wordBoundary])
-		words[i] = strings.ToUpper(word)
-		prevWordBoundary = wordBoundary
-	}
-	return strings.Join(words, "_")
+// toUpperSnakeCase converts a string in camelCase to UPPER_SNAKE_CASE.
+func toUpperSnakeCase(s string) string {
+	return strings.ToUpper(xstrings.ToSnakeCase(s))
 }
 
 // englishListWithNoun returns ss formatted as an English list, including an
@@ -82,24 +58,17 @@ func stringersToStrings[T fmt.Stringer](ss []T) []string {
 	return result
 }
 
-// titleFirst returns s with its first rune converted to title case.
-func titleFirst(s string) string {
-	if s == "" {
-		return s
-	}
-	runes := []rune(s)
-	return string(append([]rune{unicode.ToTitle(runes[0])}, runes[1:]...))
-}
-
-// upperSnakeCaseToCamelCase converts a string in UPPER_SNAKE_CASE to
-// camelCase.
+// upperSnakeCaseToCamelCase converts a string in UPPER_SNAKE_CASE to camelCase.
+//
+// This function cannot use [github.com/huandu/xstrings.ToCamelCase] due to the
+// special handling of wellKnownAbbreviations.
 func upperSnakeCaseToCamelCase(s string) string {
 	words := strings.Split(s, "_")
 	for i, word := range words {
 		if i == 0 {
 			words[i] = strings.ToLower(word)
 		} else if !wellKnownAbbreviations.Contains(word) {
-			words[i] = titleFirst(strings.ToLower(word))
+			words[i] = xstrings.FirstRuneToUpper(strings.ToLower(word))
 		}
 	}
 	return strings.Join(words, "")
