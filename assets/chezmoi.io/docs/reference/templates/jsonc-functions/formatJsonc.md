@@ -2,4 +2,4 @@
 
 `formatJsonc` formats a JSONC value returned from [`parseJsonc`][parseJsonc].
 
-[parseJsonc]: /reference/templates/functions/parseJsonc.md
+[parseJsonc]: /reference/templates/jsonc-functions/parseJsonc.md
