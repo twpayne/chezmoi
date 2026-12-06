@@ -5,4 +5,4 @@
 modified with [`patchJsonc`][patchJsonc].
 
 [hujson]: https://github.com/tailscale/hujson
-[patchJsonc]: /reference/templates/functions/patchJsonc.md
+[patchJsonc]: /reference/templates/jsonc-functions/patchJsonc.md
