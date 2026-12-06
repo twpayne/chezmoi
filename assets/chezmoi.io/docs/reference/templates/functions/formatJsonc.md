@@ -1,4 +1,4 @@
-# `formatJsonc` *value*
+# `formatJsonc` *jsonc*
 
 `formatJsonc` formats a JSONC value returned from [`parseJsonc`][parseJsonc].
 
