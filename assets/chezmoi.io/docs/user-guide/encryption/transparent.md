@@ -31,7 +31,7 @@ encrypted_* filter=crypt diff=crypt merge=crypt
 Add an encrypted file to both chezmoi and git:
 
 ```console
-$ chezmoi add ~/.config/sensitive_file
+$ chezmoi add --encrypt ~/.config/sensitive_file
 $ git add dot_config/encrypted_sensitive_file
 $ git commit -m "Add .config/sensitive_file"
 ```
