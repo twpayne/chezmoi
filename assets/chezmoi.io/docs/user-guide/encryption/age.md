@@ -80,9 +80,6 @@ e.g. when running a `chezmoi diff` or a `chezmoi status` command, not just when
 running `chezmoi apply`. Prompting for a passphrase each time would quickly
 become tiresome.
 
-Symmetric encryption may be supported in the future. Please [open an
-issue][issue] if you want this.
-
 SSH keys are not supported as the [age documentation explicitly recommends not
 using them][nossh]:
 
