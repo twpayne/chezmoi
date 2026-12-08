@@ -727,6 +727,11 @@ articles:
   version: 2.70.5
   title: 'AI-Aware Dotfiles in 2026: Building a Secure, Reproducible Developer Workstation for MCP, SLSA, and Multi-Shell Parity'
   url: https://sebastienrousseau.com/2026-06-16-ai-aware-dotfiles-secure-reproducible-workstation-2026/
+- date: '2026-06-19'
+  version: 2.70.5
+  lang: ES
+  title: 'Chezmoi: sincroniza tus dotfiles entre máquinas sin perder la cabeza'
+  url: https://www.jaimealberto.io/post/85_chezmoi/
 - date: '2026-06-30'
   version: 2.70.5
   title: How to Turn a Custom Terminal Setup into Portable Dotfiles with chezmoi
@@ -784,3 +789,12 @@ articles:
   lang: JP
   title: chezmoi で dotfiles 管理を始めた
   url: https://kawachodev.hatenablog.jp/entry/dotfiles_chezmoi
+- date: '2026-12-03'
+  version: 2.74.2
+  title: Setting up a new machine with chezmoi
+  url: https://rooday.com/Coding/Setting-up-a-new-machine-with-chezmoi
+- date: '2026-12-07'
+  version: 2.74.2
+  lang: JP
+  title: Arch・macOS・WSLを1つのリポジトリで管理する 私のdotfilesの構成を全部解説（chezmoi・just・Nix
+  url: https://reisuta.com/dotfiles/
