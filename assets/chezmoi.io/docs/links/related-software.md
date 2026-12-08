@@ -42,7 +42,11 @@ Convenience functions for interacting with chezmoi in Emacs.
 
 ## Frontends
 
-### [`github.com/daptify14/chezit`](https://github.com/daptify14/chezit) { id="daptify14/chezit"}
+### [`github.com/chocs-cat/cheztui`](https://github.com/chocs-cat/cheztui) { id="chocs-cat/cheztui" }
+
+A clean, fast TUI for chezmoi: see what drifted, which side changed, and fix it with one key.
+
+### [`github.com/daptify14/chezit`](https://github.com/daptify14/chezit) { id="daptify14/chezit" }
 
 Terminal UI for chezmoi dotfile management.
 
