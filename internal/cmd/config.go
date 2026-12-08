@@ -2713,7 +2713,7 @@ func (c *Config) persistentPreRunRootE(cmd *cobra.Command, args []string) error 
 		"WINDOWS_VERSION": templateData.windowsVersion,
 	} {
 		for key, value := range group {
-			key := "CHEZMOI_" + groupKey + "_" + camelCaseToUpperSnakeCase(key)
+			key := "CHEZMOI_" + groupKey + "_" + toUpperSnakeCase(key)
 			var valueStr string
 			switch value := value.(type) {
 			case string:
