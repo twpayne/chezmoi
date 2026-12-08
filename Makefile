@@ -199,5 +199,4 @@ update-go-tools:
 		github.com/editorconfig-checker/editorconfig-checker/v4@latest \
 		github.com/google/capslock@latest \
 		github.com/josephspurrier/goversioninfo@latest \
-		github.com/rhysd/actionlint@latest \
 		github.com/twpayne/find-typos@latest
