@@ -798,3 +798,8 @@ articles:
   lang: JP
   title: Arch・macOS・WSLを1つのリポジトリで管理する 私のdotfilesの構成を全部解説（chezmoi・just・Nix
   url: https://reisuta.com/dotfiles/
+- date: '2026-12-08'
+  version: 2.74.2
+  lang: CN
+  title: Dots配置哲学：从dotfiles到声明式开发环境管理
+  url: https://blog.csdn.net/weixin_29056701/article/details/17208284
