@@ -732,6 +732,10 @@ articles:
   lang: ES
   title: 'Chezmoi: sincroniza tus dotfiles entre máquinas sin perder la cabeza'
   url: https://www.jaimealberto.io/post/85_chezmoi/
+- date: '2026-06-23'
+  version: 2.70.5
+  title: A clean machine
+  url: https://build.golfnext.com/en/posts/clean-machine/
 - date: '2026-06-30'
   version: 2.70.5
   title: How to Turn a Custom Terminal Setup into Portable Dotfiles with chezmoi
@@ -803,3 +807,8 @@ articles:
   lang: CN
   title: Dots配置哲学：从dotfiles到声明式开发环境管理
   url: https://blog.csdn.net/weixin_29056701/article/details/17208284
+- date: '2026-12-09'
+  version: 2.75.0
+  lang: CN
+  title: Dots配置哲学：声明式环境管理与开发者体验工程化
+  url: https://blog.csdn.net/weixin_29053383/article/details/172148671
