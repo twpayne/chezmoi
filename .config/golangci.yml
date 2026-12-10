@@ -101,7 +101,6 @@ linters:
   - nlreturn
   - noctx
   - noinlineerr
-  - nolintlint
   - nonamedreturns
   - paralleltest
   - promlinter

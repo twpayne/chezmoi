@@ -148,7 +148,7 @@ func (c *Config) runUpgradeCmd(cmd *cobra.Command, args []string) error {
 			return err
 		}
 	case upgradeMethodWinGetUpgrade:
-		if err := c.winGetUpgrade(); err != nil { //nolint:staticcheck
+		if err := c.winGetUpgrade(); err != nil {
 			return err
 		}
 	default:
