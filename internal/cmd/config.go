@@ -1570,7 +1570,7 @@ func (c *Config) findConfigTemplate() (*configTemplate, error) {
 		dirEntryNames.Insert(chezmoi.NewRelPath(dirEntry.Name()))
 	}
 
-	var configTemplates []*configTemplate //nolint:prealloc
+	var configTemplates []*configTemplate
 	for _, extension := range chezmoi.FormatExtensions {
 		relPath := chezmoi.NewRelPath(chezmoi.Prefix + "." + extension + chezmoi.TemplateSuffix)
 		if !dirEntryNames.Contains(relPath) {
