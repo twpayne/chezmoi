@@ -25,9 +25,9 @@ cmp $HOME/.file golden/.file
 
 chhome home3/user
 
-# test that .. is rejected in .chezmoiroot
+# test that non-local paths are rejected in .chezmoiroot
 ! exec chezmoi status
-stderr 'chezmoi: .chezmoiroot: a/../b: invalid path'
+stderr 'chezmoi: .chezmoiroot: a/../../b: invalid path'
 
 -- golden/.file --
 # contents of .file
@@ -43,4 +43,4 @@ home
 -- home2/user/repo/home/dot_file --
 # contents of .file
 -- home3/user/.local/share/chezmoi/.chezmoiroot --
-a/../b
+a/../../b

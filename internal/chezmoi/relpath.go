@@ -36,15 +36,12 @@ func NewRelPathFromComponents(components ...RelPath) RelPath {
 // NewUntrustedRelPath returns a clean version of path that does not escape its
 // parent directory.
 func NewUntrustedRelPath(relPath string) (RelPath, error) {
-	if relPath == "" ||
-		relPath == ".." ||
-		strings.HasPrefix(relPath, "../") ||
-		strings.Contains(relPath, "/../") ||
-		strings.HasSuffix(relPath, "/..") ||
-		filepath.IsAbs(relPath) {
+	if !filepath.IsLocal(relPath) ||
+		strings.IndexByte(relPath, '\x00') != -1 {
 		return RelPath{}, InvalidPathError(relPath)
 	}
-	return NewRelPath(path.Clean(relPath)), nil
+	cleanSlashRelPath := path.Clean(filepath.ToSlash(relPath))
+	return NewRelPath(cleanSlashRelPath), nil
 }
 
 // AppendSlash returns p with an appended slash.
