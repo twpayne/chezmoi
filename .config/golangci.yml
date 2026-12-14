@@ -126,7 +126,6 @@ linters:
     gocritic:
       enable-all: true
       disabled-checks:
-      - emptyFallthrough
       - hugeParam
       - rangeValCopy
       - unnamedResult

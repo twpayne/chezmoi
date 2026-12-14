@@ -2511,9 +2511,8 @@ func (c *Config) persistentPreRunRootE(cmd *cobra.Command, args []string) error 
 		if err != nil {
 			return err
 		}
-	case persistentStateMode == persistentStateModeReadMockWrite:
-		fallthrough
-	case persistentStateMode == persistentStateModeReadWrite && c.dryRun:
+	case persistentStateMode == persistentStateModeReadMockWrite,
+		persistentStateMode == persistentStateModeReadWrite && c.dryRun:
 		persistentStateFileAbsPath, err := c.persistentStateFile()
 		if err != nil {
 			return err
