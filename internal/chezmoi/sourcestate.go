@@ -1168,9 +1168,8 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			return fs.SkipDir
 		case fileInfo.Name() == VersionName:
 			return s.readVersionFile(sourceAbsPath)
-		case strings.HasPrefix(fileInfo.Name(), Prefix):
-			fallthrough
-		case strings.HasPrefix(fileInfo.Name(), ignorePrefix):
+		case strings.HasPrefix(fileInfo.Name(), Prefix),
+			strings.HasPrefix(fileInfo.Name(), ignorePrefix):
 			if fileInfo.IsDir() {
 				return fs.SkipDir
 			}

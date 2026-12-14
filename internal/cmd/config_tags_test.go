@@ -24,11 +24,9 @@ func fieldTypesNeedsVerification(ft reflect.Type) []reflect.Type {
 		return []reflect.Type{ft}
 	}
 	switch kind {
-	case reflect.Pointer:
-		fallthrough
-	case reflect.Array:
-		fallthrough
-	case reflect.Slice:
+	case reflect.Pointer,
+		reflect.Array,
+		reflect.Slice:
 		return fieldTypesNeedsVerification(ft.Elem())
 	case reflect.Map:
 		return append(fieldTypesNeedsVerification(ft.Key()), fieldTypesNeedsVerification(ft.Elem())...)

@@ -97,11 +97,9 @@ func parseOSRelease(data []byte) (map[string]any, error) {
 
 func unquote(s string) (string, error) {
 	switch {
-	case len(s) < 2:
-		fallthrough
-	case s[0] != '"' && s[0] != '\'':
-		fallthrough
-	case s[0] != s[len(s)-1]:
+	case len(s) < 2,
+		s[0] != '"' && s[0] != '\'',
+		s[0] != s[len(s)-1]:
 		return "", strconv.ErrSyntax
 	case strings.IndexByte(s, '\\') == -1:
 		return s[1 : len(s)-1], nil

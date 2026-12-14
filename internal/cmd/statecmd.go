@@ -239,9 +239,8 @@ func (c *Config) runStateResetCmd(cmd *cobra.Command, args []string) error {
 		case err != nil:
 			return err
 		case choice == "yes":
-		case choice == "no":
-			fallthrough
-		case choice == "quit":
+		case choice == "no",
+			choice == "quit":
 			return nil
 		}
 	}
