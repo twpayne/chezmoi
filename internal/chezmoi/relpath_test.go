@@ -1,28 +1,58 @@
 package chezmoi
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
 )
 
 func TestNewUntrustedRelPath(t *testing.T) {
-	for p, ok := range map[string]bool{
-		"":       false,
-		"..":     false,
-		"a":      true,
-		"a/b":    true,
-		"../a":   false,
-		"a/../b": false,
-		"a/..":   false,
+	expectError := EmptyRelPath
+	for relPath, expected := range map[string]RelPath{
+		"":                                  expectError,
+		".":                                 DotRelPath,
+		"..":                                expectError,
+		"../alpha":                          expectError,
+		"/":                                 expectError,
+		"/alpha":                            expectError,
+		"alpha":                             NewRelPath("alpha"),
+		"alpha/":                            NewRelPath("alpha"),
+		"alpha/..":                          DotRelPath,
+		"alpha\x00":                         expectError,
+		"alpha/beta":                        NewRelPath("alpha/beta"),
+		"alpha/../beta":                     NewRelPath("beta"),
+		"alpha//beta":                       NewRelPath("alpha/beta"),
+		"c:file.txt":                        unixOrWindows(NewRelPath("c:file.txt"), expectError),
+		`alpha\beta`:                        unixOrWindows(NewRelPath(`alpha\beta`), NewRelPath("alpha/beta")),
+		`\\host\share`:                      unixOrWindows(NewRelPath(`\\host\share`), expectError),
+		`C:\Windows\System32\cmd.exe`:       unixOrWindows(NewRelPath(`C:\Windows\System32\cmd.exe`), expectError),
+		`\Windows\System32`:                 unixOrWindows(NewRelPath(`\Windows\System32`), expectError),
+		`\\attacker.example\share\file`:     unixOrWindows(NewRelPath(`\\attacker.example\share\file`), expectError),
+		"//attacker.example/share/file":     expectError,
+		`\\?\C:\base\..\..\Windows\win.ini`: unixOrWindows(NewRelPath(`\\?\C:\base\..\..\Windows\win.ini`), expectError),
+		`\\.\PHYSICALDRIVE0`:                unixOrWindows(NewRelPath(`\\.\PHYSICALDRIVE0`), expectError),
+		`\\.\COM1`:                          unixOrWindows(NewRelPath(`\\.\COM1`), expectError),
+		`\??\C:\Windows\System32`:           unixOrWindows(NewRelPath(`\??\C:\Windows\System32`), expectError),
+		`\Device\HarddiskVolume3\...`:       unixOrWindows(NewRelPath(`\Device\HarddiskVolume3\...`), expectError),
+		"COM1":                              unixOrWindows(NewRelPath("COM1"), expectError),
+		"C:CON":                             unixOrWindows(NewRelPath("C:CON"), expectError),
 	} {
-		t.Run(p, func(t *testing.T) {
-			_, err := NewUntrustedRelPath(p)
-			if ok {
-				assert.NoError(t, err)
-			} else {
+		t.Run(relPath, func(t *testing.T) {
+			actual, err := NewUntrustedRelPath(relPath)
+			if expected == expectError {
 				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+				assert.Equal(t, expected, actual)
 			}
 		})
 	}
+}
+
+func unixOrWindows[T any](unix, windows T) T {
+	if runtime.GOOS == "windows" {
+		return windows
+	}
+	return unix
 }

@@ -31,6 +31,7 @@ contributors. chezmoi thanks:
 
 ### Individuals
 
+* bakayaroww
 * eltiburon7
 * gueco
 * julichaan
