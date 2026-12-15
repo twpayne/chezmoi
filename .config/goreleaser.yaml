@@ -48,9 +48,13 @@ builds:
   goos:
   - android
   - darwin
+  - dragonfly
   - freebsd
+  - illumos
   - linux
+  - netbsd
   - openbsd
+  - solaris
   - windows
   goarch:
   - '386'
@@ -64,6 +68,8 @@ builds:
   - ppc64le
   - riscv64
   - s390x
+  - sparc
+  - sparc64
   goarm:
   - 5,softfloat
   - 6,hardfloat
@@ -87,6 +93,10 @@ builds:
     goarch: amd64
   - goos: openbsd
     goarch: riscv64
+  - goos: solaris
+    goarch: sparc
+  - goos: solaris
+    goarch: sparc64
   - goos: windows
     goarch: arm
 

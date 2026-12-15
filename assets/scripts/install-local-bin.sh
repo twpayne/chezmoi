@@ -164,10 +164,12 @@ check_goos_goarch() {
 	android/arm64) return 0 ;;
 	darwin/amd64) return 0 ;;
 	darwin/arm64) return 0 ;;
+	dragonfly/amd64) return 0 ;;
 	freebsd/386) return 0 ;;
 	freebsd/amd64) return 0 ;;
 	freebsd/arm) return 0 ;;
 	freebsd/arm64) return 0 ;;
+	illumos/amd64) return 0 ;;
 	linux/386) return 0 ;;
 	linux/amd64) return 0 ;;
 	linux/armv5) return 0 ;;
@@ -180,11 +182,16 @@ check_goos_goarch() {
 	linux/ppc64le) return 0 ;;
 	linux/riscv64) return 0 ;;
 	linux/s390x) return 0 ;;
+	netbsd/386) return 0 ;;
+	netbsd/amd64) return 0 ;;
+	netbsd/arm) return 0 ;;
+	netbsd/arm64) return 0 ;;
 	openbsd/386) return 0 ;;
 	openbsd/amd64) return 0 ;;
 	openbsd/arm) return 0 ;;
 	openbsd/arm64) return 0 ;;
 	openbsd/ppc64) return 0 ;;
+	solaris/amd64) return 0 ;;
 	windows/386) return 0 ;;
 	windows/amd64) return 0 ;;
 	*)
