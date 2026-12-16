@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/http"
@@ -399,6 +400,28 @@ func TestIssue4927(t *testing.T) {
 			},
 		},
 	}, func(fileSystem vfs.FS) {
+		// clearCache removes the contents of the cache directory. The HTTP
+		// cache directory itself is kept because it is still open, and on
+		// Windows an open directory cannot be removed.
+		clearCache := func() {
+			t.Helper()
+			cacheDir := "/home/user/.cache/chezmoi"
+			httpCacheDir := cacheDir + "/" + httpCacheScheme
+			for _, dir := range []string{cacheDir, httpCacheDir} {
+				dirEntries, err := fileSystem.ReadDir(dir)
+				if errors.Is(err, fs.ErrNotExist) {
+					continue
+				}
+				assert.NoError(t, err)
+				for _, dirEntry := range dirEntries {
+					name := dir + "/" + dirEntry.Name()
+					if name != httpCacheDir {
+						assert.NoError(t, fileSystem.RemoveAll(name))
+					}
+				}
+			}
+		}
+
 		// Apply an external.
 		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"apply"}))
 		vfst.RunTests(t, fileSystem, ".file",
@@ -408,7 +431,7 @@ func TestIssue4927(t *testing.T) {
 		)
 
 		// Clear the cache.
-		assert.NoError(t, fileSystem.RemoveAll("/home/user/.cache/chezmoi"))
+		clearCache()
 
 		// Apply the external again. As the cache has been cleared, apply should
 		// download a new file with a new checksum.
@@ -430,7 +453,7 @@ func TestIssue4927(t *testing.T) {
 		)
 
 		// Clear the cache again.
-		assert.NoError(t, fileSystem.RemoveAll("/home/user/.cache/chezmoi"))
+		clearCache()
 
 		// Apply the external again. As the cache has been cleared, the apply
 		// should download the external again, with a new SHA256 sum.

@@ -47,6 +47,13 @@ func (c *httpCache) Set(key string, entry []byte) error {
 	return conn.Set(key, entry)
 }
 
+// httpCacheBaseDir returns the cache directory encoded in u. On Windows,
+// [url.Parse] puts the drive letter of a path like C:/Users/user/.cache/chezmoi
+// in u.Host, so u.Host must be kept.
+func httpCacheBaseDir(u *url.URL) string {
+	return u.Host + u.Path
+}
+
 func init() {
 	store.Register(httpCacheScheme, driver.DriverFunc(func(u *url.URL) (driver.Conn, error) {
 		umask := fs.FileMode(0o077)
@@ -55,7 +62,7 @@ func init() {
 		}
 		open := sync.OnceValues(func() (driver.Conn, error) {
 			return fscache.Open(httpCacheScheme,
-				fscache.WithBaseDir(u.Path),
+				fscache.WithBaseDir(httpCacheBaseDir(u)),
 				fscache.WithUpdateMTime(true),
 				fscache.WithUmask(umask),
 			)
