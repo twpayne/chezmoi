@@ -28,15 +28,15 @@ on:
 env:
   AGE_VERSION: 1.4.0 # https://github.com/FiloSottile/age/releases
   CHOCOLATEY_VERSION: 2.8.0 # https://github.com/chocolatey/choco/releases
-  COSIGN_VERSION: 3.1.6 # https://github.com/sigstore/cosign/releases
+  COSIGN_VERSION: 3.1.7 # https://github.com/sigstore/cosign/releases
   GO_VERSION: 1.27.5 # https://go.dev/doc/devel/release
   GOLANGCI_LINT_VERSION: 2.16.0 # https://github.com/golangci/golangci-lint/releases
   GORELEASER_VERSION: 2.20.6 # https://github.com/goreleaser/goreleaser/releases
   MARKDOWN_CLI2_VERSION: 0.24.2 # https://github.com/DavidAnson/markdownlint-cli2/tags
   PYTHON_VERSION: '3.14' # https://www.python.org/downloads/
   RAGE_VERSION: 0.13.0 # https://github.com/str4d/rage/releases
-  SYFT_VERSION: 1.57.2 # https://github.com/anchore/syft/releases
-  UV_VERSION: 0.13.15 # https://github.com/astral-sh/uv/releases
+  SYFT_VERSION: 1.58.0 # https://github.com/anchore/syft/releases
+  UV_VERSION: 0.14.0 # https://github.com/astral-sh/uv/releases
 jobs:
   build:
     runs-on: ubuntu-22.04

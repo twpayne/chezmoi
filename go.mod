@@ -138,16 +138,16 @@ require (
 	github.com/dlclark/regexp2/v2 v2.14.0 // indirect
 	github.com/dsnet/compress v0.0.2-0.20230904184137-39efe44ab707 // indirect
 	github.com/dustin/gojson v0.0.0-20160307161227-2e71ec9dd5ad // indirect
-	github.com/editorconfig-checker/editorconfig-checker/v4 v4.0.2 // indirect
-	github.com/editorconfig/editorconfig-core-go/v2 v2.6.4 // indirect
+	github.com/editorconfig-checker/editorconfig-checker/v4 v4.1.0 // indirect
+	github.com/editorconfig/editorconfig-core-go/v2 v2.6.5 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/expr-lang/expr v1.18.2 // indirect
 	github.com/fatih/color v1.19.0 // indirect
 	github.com/fatih/semgroup v1.3.0 // indirect
-	github.com/gabriel-vasile/mimetype v1.4.15 // indirect
+	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gitleaks/go-gitdiff v0.9.1 // indirect
-	github.com/gkampitakis/ciinfo v0.3.4 // indirect
+	github.com/gkampitakis/ciinfo v0.3.5 // indirect
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
 	github.com/go-git/go-billy/v5 v5.9.2 // indirect
 	github.com/go-sprout/sprout v1.1.2 // indirect
