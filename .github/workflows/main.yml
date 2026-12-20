@@ -67,10 +67,10 @@ jobs:
       with:
         go-version: ${{ needs.versions.outputs.go-version }}
         upload-cache: false
-    - uses: github/codeql-action/init@38112626f97ac1fd7acf3df7ebca51f4677c1b38   # codeql-bundle-v2.27.6
+    - uses: github/codeql-action/init@85fbd84f16fa50e45d9220231f4d97196476e3bf   # codeql-bundle-v2.27.7
       with:
         languages: go
-    - uses: github/codeql-action/analyze@38112626f97ac1fd7acf3df7ebca51f4677c1b38   # codeql-bundle-v2.27.6
+    - uses: github/codeql-action/analyze@85fbd84f16fa50e45d9220231f4d97196476e3bf   # codeql-bundle-v2.27.7
   misspell:
     runs-on: ubuntu-22.04
     permissions:
@@ -79,7 +79,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       with:
         persist-credentials: false
-    - uses: reviewdog/action-misspell@ebdfc4655a67997a255a63b9e4b71abf32c98e6b   # v1.31.1
+    - uses: reviewdog/action-misspell@e7d3587f2dc1c4648266ac00a4ab7142273e8300   # v1.31.2
       with:
         locale: US
         ignore: importas,Produktive
@@ -466,7 +466,7 @@ jobs:
       with:
         go-version: ${{ needs.versions.outputs.go-version }}
         upload-cache: false
-    - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a   # v9.3.0
+    - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6   # v10.0.0
       with:
         version: v${{ needs.versions.outputs.golangci-lint-version }}
         args: --config=.config/golangci.yml --timeout=5m
