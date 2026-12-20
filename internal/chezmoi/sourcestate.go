@@ -2502,7 +2502,7 @@ func (s *SourceState) readExternal(
 	case ExternalTypeFile:
 		return s.readExternalFile(ctx, externalRelPath, parentSourceRelPath, external, options)
 	case ExternalTypeGitRepo:
-		return nil, nil
+		return s.populateImplicitParentDirs(externalRelPath, external, make(map[RelPath][]SourceStateEntry)), nil
 	default:
 		return nil, fmt.Errorf("%s: unknown external type: %d", externalRelPath, external.Type)
 	}
