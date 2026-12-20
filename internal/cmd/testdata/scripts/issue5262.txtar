@@ -1,0 +1,18 @@
+# test that chezmoi add creates parent directories when adding files in a directory shared with a git-repo external
+exec chezmoi add $HOME${/}shared${/}dir${/}file
+cmp $CHEZMOISOURCEDIR/shared/dir/file golden/file
+
+# test that chezmoi add creates parent directories when adding files in the parent directory of a git-repo external
+exec chezmoi add $HOME${/}shared${/}git-repo${/}file
+cmp $CHEZMOISOURCEDIR/shared/git-repo/file golden/file
+
+-- golden/file --
+# contents of file
+-- home/user/.local/share/chezmoi/.chezmoiexternal.toml --
+["shared/git-repo/git-repo"]
+    type = "git-repo"
+-- home/user/shared/dir/file --
+# contents of file
+-- home/user/shared/git-repo/file --
+# contents of file
+-- home/user/shared/git-repo/git-repo/.keep --
