@@ -34,9 +34,7 @@ import (
 )
 
 var (
-	envConditionRegexp   = regexp.MustCompile(`\Aenv:(\w+)\z`)
-	envVarRegexp         = regexp.MustCompile(`\$\w+`)
-	umaskConditionRegexp = regexp.MustCompile(`\Aumask:([0-7]{3})\z`)
+	envVarRegexp = regexp.MustCompile(`\$\w+`)
 
 	filterRegex = flag.String("filter", "", "regex to filter test scripts")
 
@@ -156,14 +154,18 @@ func TestScript(t *testing.T) {
 			if result, valid := goosCondition(cond); valid {
 				return result, nil
 			}
-			if m := envConditionRegexp.FindStringSubmatch(cond); m != nil {
-				return os.Getenv(m[1]) != "", nil
-			}
-			if m := umaskConditionRegexp.FindStringSubmatch(cond); m != nil {
-				umask, _ := strconv.ParseInt(m[1], 8, 64)
+			switch key, value, ok := strings.Cut(cond, ":"); {
+			case ok && key == "env":
+				return os.Getenv(value) != "", nil
+			case ok && key == "umask":
+				umask, err := strconv.ParseInt(value, 8, 64)
+				if err != nil {
+					return false, err
+				}
 				return chezmoitest.Umask == fs.FileMode(umask), nil
+			default:
+				return false, fmt.Errorf("%s: unknown condition", cond)
 			}
-			return false, fmt.Errorf("%s: unknown condition", cond)
 		},
 		RequireExplicitExec: true,
 		RequireUniqueNames:  true,
