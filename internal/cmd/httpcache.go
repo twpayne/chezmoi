@@ -55,7 +55,7 @@ func init() {
 		}
 		open := sync.OnceValues(func() (driver.Conn, error) {
 			return fscache.Open(httpCacheScheme,
-				fscache.WithBaseDir(u.Path),
+				fscache.WithBaseDir(u.Query().Get("baseDir")),
 				fscache.WithUpdateMTime(true),
 				fscache.WithUmask(umask),
 			)
