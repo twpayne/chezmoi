@@ -1,11 +1,13 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -408,7 +410,7 @@ func TestIssue4927(t *testing.T) {
 		)
 
 		// Clear the cache.
-		assert.NoError(t, fileSystem.RemoveAll("/home/user/.cache/chezmoi"))
+		assert.NoError(t, clearCache(fileSystem, "/home/user/.cache/chezmoi"))
 
 		// Apply the external again. As the cache has been cleared, apply should
 		// download a new file with a new checksum.
@@ -430,7 +432,7 @@ func TestIssue4927(t *testing.T) {
 		)
 
 		// Clear the cache again.
-		assert.NoError(t, fileSystem.RemoveAll("/home/user/.cache/chezmoi"))
+		assert.NoError(t, clearCache(fileSystem, "/home/user/.cache/chezmoi"))
 
 		// Apply the external again. As the cache has been cleared, the apply
 		// should download the external again, with a new SHA256 sum.
@@ -502,4 +504,34 @@ func TestIssue5240(t *testing.T) {
 	}, func(fileSystem vfs.FS) {
 		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"apply"}))
 	})
+}
+
+// clearCache removes the contents of the cache directory.
+func clearCache(fileSystem vfs.FS, cacheDir string) error {
+	// On non-Windows, remove everything.
+	if runtime.GOOS != "windows" {
+		return fileSystem.RemoveAll(cacheDir)
+	}
+
+	// On Windows, the HTTP cache directory is kept because it is still open,
+	// and on Windows an open directory cannot be removed.
+	httpCacheDir := cacheDir + "/httpcache"
+	for _, dir := range []string{cacheDir, httpCacheDir} {
+		switch dirEntries, err := fileSystem.ReadDir(dir); {
+		case errors.Is(err, fs.ErrNotExist):
+			// Do nothing.
+		case err != nil:
+			return err
+		default:
+			for _, dirEntry := range dirEntries {
+				name := dir + "/" + dirEntry.Name()
+				if name != httpCacheDir {
+					if err := fileSystem.RemoveAll(name); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return nil
 }
