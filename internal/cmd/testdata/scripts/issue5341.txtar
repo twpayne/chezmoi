@@ -1,0 +1,14 @@
+httpd www
+
+# test that chezmoi --cache creates the HTTP cache in the given directory
+# on Windows, $HOME includes a drive letter
+exec chezmoi apply --cache=$HOME${/}cache
+cmp $HOME/.file www/file
+isdir $HOME/cache/httpcache
+
+-- home/user/.local/share/chezmoi/.chezmoiexternal.toml.tmpl --
+[".file"]
+    type = "file"
+    url = "{{ env "HTTPD_URL" }}/file"
+-- www/file --
+# contents of .file

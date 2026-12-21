@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"maps"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/user"
@@ -1714,8 +1715,15 @@ func (c *Config) getHTTPClient() (*http.Client, error) {
 		if err != nil {
 			return nil, err
 		}
+		values := url.Values{
+			"baseDir": []string{cacheBasePath.String()},
+		}
+		dsn := url.URL{
+			Scheme:   httpCacheScheme,
+			RawQuery: values.Encode(),
+		}
 		httpTransport = httpcache.NewTransport(
-			httpCacheScheme+"://"+cacheBasePath.String(),
+			dsn.String(),
 			httpcache.WithLogger(c.logger),
 			httpcache.WithUpstream(httpTransport),
 		)
