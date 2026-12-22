@@ -16,12 +16,12 @@
   ],
   "chezmoi.io/chezmoi/v2/internal/chezmoi": [
     "CAPABILITY_ARBITRARY_EXECUTION",
+    "CAPABILITY_CGO",
+    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE",
-    "CAPABILITY_NETWORK",
     "CAPABILITY_OPERATING_SYSTEM",
     "CAPABILITY_RUNTIME",
-    "CAPABILITY_SYSTEM_CALLS",
-    "CAPABILITY_UNANALYZED"
+    "CAPABILITY_SYSTEM_CALLS"
   ],
   "chezmoi.io/chezmoi/v2/internal/cmd": [
     "CAPABILITY_ARBITRARY_EXECUTION",
@@ -38,16 +38,28 @@
     "CAPABILITY_UNANALYZED",
     "CAPABILITY_UNSAFE_POINTER"
   ],
+  "filippo.io/age": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE"
+  ],
+  "filippo.io/age/plugin": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE"
+  ],
   "github.com/bartventer/httpcache/internal": [
-    "CAPABILITY_NETWORK",
+    "CAPABILITY_CGO",
+    "CAPABILITY_EXEC",
+    "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_OPERATING_SYSTEM",
-    "CAPABILITY_RUNTIME",
-    "CAPABILITY_UNANALYZED"
+    "CAPABILITY_RUNTIME"
   ],
   "github.com/betterleaks/betterleaks/v2/internal/color": [
     "CAPABILITY_FILES"
   ],
   "github.com/betterleaks/betterleaks/v2/internal/exprruntime": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE"
+  ],
+  "github.com/betterleaks/betterleaks/v2/internal/logging": [
+    "CAPABILITY_CGO",
+    "CAPABILITY_EXEC",
     "CAPABILITY_MODIFY_SYSTEM_STATE"
   ],
   "github.com/betterleaks/betterleaks/v2/internal/urlredact": [
@@ -80,20 +92,11 @@
   "github.com/fsnotify/fsnotify": [
     "CAPABILITY_READ_SYSTEM_STATE"
   ],
-  "github.com/go-git/go-git/v5": [
-    "CAPABILITY_REFLECT"
-  ],
-  "github.com/go-git/go-git/v5/plumbing/transport/client": [
-    "CAPABILITY_REFLECT"
-  ],
   "github.com/go-git/go-git/v5/plumbing/transport/file": [
     "CAPABILITY_OPERATING_SYSTEM"
   ],
   "github.com/go-git/go-git/v5/plumbing/transport/internal/common": [
     "CAPABILITY_OPERATING_SYSTEM"
-  ],
-  "github.com/go-git/go-git/v5/plumbing/transport/ssh": [
-    "CAPABILITY_REFLECT"
   ],
   "github.com/go-git/go-git/v5/utils/ioutil": [
     "CAPABILITY_OPERATING_SYSTEM"
@@ -102,13 +105,38 @@
     "CAPABILITY_REFLECT"
   ],
   "github.com/godbus/dbus/v5": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_UNSAFE_POINTER"
   ],
   "github.com/gopasspw/gopass/internal/audit": [
-    "CAPABILITY_UNANALYZED"
+    "CAPABILITY_CGO",
+    "CAPABILITY_EXEC",
+    "CAPABILITY_MODIFY_SYSTEM_STATE",
+    "CAPABILITY_NETWORK"
+  ],
+  "github.com/gopasspw/gopass/internal/backend/crypto/age": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE",
+    "CAPABILITY_REFLECT"
+  ],
+  "github.com/gopasspw/gopass/internal/backend/storage/fossilfs": [
+    "CAPABILITY_EXEC"
+  ],
+  "github.com/gopasspw/gopass/internal/notify": [
+    "CAPABILITY_MODIFY_SYSTEM_STATE"
   ],
   "github.com/gopasspw/gopass/pkg/debug": [
+    "CAPABILITY_CGO",
+    "CAPABILITY_EXEC",
+    "CAPABILITY_MODIFY_SYSTEM_STATE",
     "CAPABILITY_UNANALYZED"
+  ],
+  "github.com/gopasspw/gopass/pkg/gopass/api": [
+    "CAPABILITY_NETWORK",
+    "CAPABILITY_REFLECT",
+    "CAPABILITY_UNANALYZED"
+  ],
+  "github.com/gopasspw/gopass/pkg/hibp/api": [
+    "CAPABILITY_NETWORK"
   ],
   "github.com/klauspost/compress/internal/cpuinfo": [
     "CAPABILITY_ARBITRARY_EXECUTION"
