@@ -640,7 +640,7 @@ func (c *dirCheck) Run(config *Config) (checkResult, string) {
 		if dirEntry.Name() != ".git" {
 			continue
 		}
-		cmd := exec.Command("git", "-C", c.dirname.String(), "status", "--porcelain=v2")
+		cmd := exec.Command("git", "-C", c.dirname.String(), "status", "--porcelain=v2", "-z")
 		cmd.Stderr = os.Stderr
 		output, err := cmd.Output()
 		if err != nil {

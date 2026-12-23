@@ -75,8 +75,8 @@ type Status struct {
 
 var (
 	statusPorcelainV2ZOrdinaryRegexpFunc = chezmoiregexp.MustCompileOnce(`` +
-		`^1 ` +
-		`([!\.\?ACDMRU])([!\.\?ACDMRU]) ` +
+		`(?s)^1 ` +
+		`([!\.\?ACDMRTU])([!\.\?ACDMRTU]) ` +
 		`(N\.\.\.|S[\.C][\.M][\.U]) ` +
 		`([0-7]+) ` +
 		`([0-7]+) ` +
@@ -87,8 +87,8 @@ var (
 		`$`,
 	)
 	statusPorcelainV2ZRenamedOrCopiedRegexpFunc = chezmoiregexp.MustCompileOnce(`` +
-		`^2 ` +
-		`([!\.\?ACDMRU])([!\.\?ACDMRU]) ` +
+		`(?s)^2 ` +
+		`([!\.\?ACDMRTU])([!\.\?ACDMRTU]) ` +
 		`(N\.\.\.|S[\.C][\.M][\.U]) ` +
 		`([0-7]+) ` +
 		`([0-7]+) ` +
@@ -96,12 +96,12 @@ var (
 		`([0-9a-f]+) ` +
 		`([0-9a-f]+) ` +
 		`([CR])([0-9]+) ` +
-		`(.*?)\t(.*)` +
+		`(.*)` +
 		`$`,
 	)
 	statusPorcelainV2ZUnmergedRegexpFunc = chezmoiregexp.MustCompileOnce(`` +
-		`^u ` +
-		`([!\.\?ACDMRU])([!\.\?ACDMRU]) ` +
+		`(?s)^u ` +
+		`([!\.\?ACDMRTU])([!\.\?ACDMRTU]) ` +
 		`(N\.\.\.|S[\.C][\.M][\.U]) ` +
 		`([0-7]+) ` +
 		`([0-7]+) ` +
@@ -114,12 +114,12 @@ var (
 		`$`,
 	)
 	statusPorcelainV2ZUntrackedRegexpFunc = chezmoiregexp.MustCompileOnce(`` +
-		`^\? ` +
+		`(?s)^\? ` +
 		`(.*)` +
 		`$`,
 	)
 	statusPorcelainV2ZIgnoredRegexpFunc = chezmoiregexp.MustCompileOnce(`` +
-		`^! ` +
+		`(?s)^! ` +
 		`(.*)` +
 		`$`,
 	)
@@ -131,13 +131,17 @@ func (e ParseError) Error() string {
 
 // ParseStatusPorcelainV2 parses the output of
 //
-//	git status --ignored --porcelain=v2
+//	git status --porcelain=v2 -z
+//
+// optionally with --ignored. The -z flag is required: it makes git print paths
+// verbatim instead of quoting paths that contain unusual characters.
 //
 // See https://git-scm.com/docs/git-status.
 func ParseStatusPorcelainV2(output []byte) (*Status, error) {
 	var status Status
-	for line := range strings.Lines(string(output)) {
-		line = strings.TrimSpace(line)
+	records := strings.Split(string(output), "\x00")
+	for i := 0; i < len(records); i++ {
+		line := records[i]
 		if line == "" {
 			continue
 		}
@@ -192,6 +196,10 @@ func ParseStatusPorcelainV2(output []byte) (*Status, error) {
 			if err != nil {
 				return nil, err
 			}
+			i++
+			if i >= len(records) || records[i] == "" {
+				return nil, ParseError(line)
+			}
 			rocs := RenamedOrCopiedStatus{
 				X:        line[m[2]],
 				Y:        line[m[4]],
@@ -204,7 +212,7 @@ func ParseStatusPorcelainV2(output []byte) (*Status, error) {
 				RC:       line[m[18]],
 				Score:    score,
 				Path:     line[m[22]:m[23]],
-				OrigPath: line[m[24]:m[25]],
+				OrigPath: records[i],
 			}
 			status.RenamedOrCopied = append(status.RenamedOrCopied, rocs)
 		case 'u':

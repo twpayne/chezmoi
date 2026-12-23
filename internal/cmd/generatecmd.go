@@ -78,7 +78,7 @@ func (c *Config) newGenerateCmd() *cobra.Command {
 func (c *Config) runGenerateGitCommitMessageCmd(cmd *cobra.Command, args []string) error {
 	builder := strings.Builder{}
 	builder.Grow(16384)
-	output, err := c.cmdOutput(c.WorkingTreeAbsPath, c.Git.Command, []string{"status", "--porcelain=v2"})
+	output, err := c.cmdOutput(c.WorkingTreeAbsPath, c.Git.Command, []string{"status", "--porcelain=v2", "-z"})
 	if err != nil {
 		return err
 	}
