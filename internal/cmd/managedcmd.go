@@ -66,7 +66,7 @@ func (c *Config) runManagedCmd(cmd *cobra.Command, args []string, sourceState *c
 		SourceRelative chezmoi.SourceRelPath `json:"sourceRelative" yaml:"sourceRelative"`
 	}
 	var allEntryPaths []*entryPaths
-	_ = sourceState.ForEach(
+	if err := sourceState.ForEach(
 		func(targetRelPath chezmoi.RelPath, sourceStateEntry chezmoi.SourceStateEntry) error {
 			if !c.managed.filter.IncludeSourceStateEntry(sourceStateEntry) {
 				return nil
@@ -103,13 +103,15 @@ func (c *Config) runManagedCmd(cmd *cobra.Command, args []string, sourceState *c
 			allEntryPaths = append(allEntryPaths, entryPaths)
 			return nil
 		},
-	)
+	); err != nil {
+		return err
+	}
 
 	switch pathStyle := c.managed.pathStyle.String(); pathStyle {
 	case pathStyleAbsolute, pathStyleRelative, pathStyleSourceAbsolute, pathStyleSourceRelative:
 		paths := make([]string, len(allEntryPaths))
 		for i, structuredPath := range allEntryPaths {
-			switch c.managed.pathStyle.String() {
+			switch pathStyle {
 			case pathStyleAbsolute:
 				paths[i] = structuredPath.Absolute.String()
 			case pathStyleRelative:
