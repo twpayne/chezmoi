@@ -1839,7 +1839,7 @@ func (c *Config) gitAdd() (*chezmoigit.Status, error) {
 	if err := c.run(c.SourceDirAbsPath, c.Git.Command, []string{"add", "."}); err != nil {
 		return nil, err
 	}
-	output, err := c.cmdOutput(c.SourceDirAbsPath, c.Git.Command, []string{"status", "--porcelain=v2"})
+	output, err := c.cmdOutput(c.SourceDirAbsPath, c.Git.Command, []string{"status", "--porcelain=v2", "-z"})
 	if err != nil {
 		return nil, err
 	}
