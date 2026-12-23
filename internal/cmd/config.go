@@ -2491,7 +2491,7 @@ func (c *Config) persistentPreRunRootE(cmd *cobra.Command, args []string) error 
 	if c.debug {
 		handler = slog.NewTextHandler(c.stderr, nil)
 	} else {
-		handler = chezmoilog.NullHandler{}
+		handler = slog.DiscardHandler
 	}
 	c.logger = slog.New(handler)
 	slog.SetDefault(c.logger)
