@@ -35,7 +35,7 @@ func TestNewZip(t *testing.T) {
 
 	fileIndex := 0
 	nextFile := func() *zip.File {
-		assert.True(t, fileIndex <= len(zipReader.File))
+		assert.True(t, fileIndex < len(zipReader.File))
 		zipFile := zipReader.File[fileIndex]
 		fileIndex++
 		return zipFile
