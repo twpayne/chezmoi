@@ -22,6 +22,24 @@ exec chezmoi __complete cat .f
 cmpenv stdout $WORK/golden/complete-dot-f-in-home
 cd $WORK
 
+# test chezmoi cat --source-path completion of sources in a directory
+exec chezmoi __complete cat --source-path $CHEZMOISOURCEDIR
+cmpenv stdout golden/complete-source-path-source-dir
+
+# test chezmoi cat --source-path completion of matching absolute sources
+exec chezmoi __complete cat --source-path $CHEZMOISOURCEDIR/dot_f
+cmpenv stdout golden/complete-source-path-source-dir-dot-f
+
+# test chezmoi cat --source-path completion of matching relative sources
+cd $CHEZMOISOURCEDIR
+exec chezmoi __complete cat --source-path dot_f
+cmp stdout $WORK/golden/complete-source-path-dot-f-in-source-dir
+cd $WORK
+
+# test chezmoi --source-path cat completion with the flag before the command
+exec chezmoi __complete --source-path cat $CHEZMOISOURCEDIR/dot_f
+cmpenv stdout golden/complete-source-path-source-dir-dot-f
+
 # test chezmoi chattr completion of attributes
 exec chezmoi __complete chattr p
 cmp stdout golden/complete-attribute-p
@@ -41,6 +59,17 @@ private
 :4
 -- golden/complete-secrets-e --
 error
+:4
+-- golden/complete-source-path-dot-f-in-source-dir --
+dot_file
+:4
+-- golden/complete-source-path-source-dir --
+$CHEZMOISOURCEDIR/dot_dir/
+$CHEZMOISOURCEDIR/dot_dir/file
+$CHEZMOISOURCEDIR/dot_file
+:4
+-- golden/complete-source-path-source-dir-dot-f --
+$CHEZMOISOURCEDIR/dot_file
 :4
 -- golden/complete-target-home --
 $HOME/.dir/

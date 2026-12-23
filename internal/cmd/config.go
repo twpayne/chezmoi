@@ -3109,7 +3109,8 @@ func (c *Config) targetRelPathsBySourcePath(sourceState *chezmoi.SourceState, ar
 	return targetRelPaths, nil
 }
 
-// targetValidArgs returns target completions for toComplete given args.
+// targetValidArgs returns target completions for toComplete given args. If
+// --source-path is set then it returns source path completions instead.
 func (c *Config) targetValidArgs(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if !c.Completion.Custom {
 		return nil, cobra.ShellCompDirectiveDefault
@@ -3129,7 +3130,16 @@ func (c *Config) targetValidArgs(cmd *cobra.Command, args []string, toComplete s
 
 	var completions []string
 	if err := sourceState.ForEach(func(targetRelPath chezmoi.RelPath, sourceStateEntry chezmoi.SourceStateEntry) error {
-		completion := c.DestDirAbsPath.Join(targetRelPath).String()
+		var completion string
+		if c.sourcePath {
+			sourceRelPath := sourceStateEntry.SourceRelPath()
+			if sourceRelPath.IsEmpty() {
+				return nil
+			}
+			completion = c.SourceDirAbsPath.Join(sourceRelPath.RelPath()).String()
+		} else {
+			completion = c.DestDirAbsPath.Join(targetRelPath).String()
+		}
 		if _, ok := sourceStateEntry.(*chezmoi.SourceStateDir); ok {
 			completion += "/"
 		}
@@ -3140,6 +3150,13 @@ func (c *Config) targetValidArgs(cmd *cobra.Command, args []string, toComplete s
 	}); err != nil {
 		cobra.CompErrorln(err.Error())
 		return nil, cobra.ShellCompDirectiveError
+	}
+
+	if c.sourcePath {
+		// Multiple targets can share a source path (e.g. externals) and source
+		// paths are not necessarily in the same order as target paths.
+		slices.Sort(completions)
+		completions = slices.Compact(completions)
 	}
 
 	if !filepath.IsAbs(toComplete) {
