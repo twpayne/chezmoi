@@ -45,21 +45,12 @@ func (s *TarWriterSystem) RunCmd(cmd *exec.Cmd) error {
 
 // RunScript implements System.RunScript.
 func (s *TarWriterSystem) RunScript(scriptName RelPath, dir AbsPath, data []byte, options RunScriptOptions) error {
-	return s.WriteFile(NewAbsPath(scriptName.String()), data, 0o700)
+	return s.writeFile(scriptName.String(), data, 0o700)
 }
 
 // WriteFile implements System.WriteFile.
 func (s *TarWriterSystem) WriteFile(filename AbsPath, data []byte, perm fs.FileMode) error {
-	header := s.headerTemplate
-	header.Typeflag = tar.TypeReg
-	header.Name = filename.String()
-	header.Size = int64(len(data))
-	header.Mode = int64(perm)
-	if err := s.tarWriter.WriteHeader(&header); err != nil {
-		return err
-	}
-	_, err := s.tarWriter.Write(data)
-	return err
+	return s.writeFile(filename.String(), data, perm)
 }
 
 // WriteSymlink implements System.WriteSymlink.
@@ -69,4 +60,18 @@ func (s *TarWriterSystem) WriteSymlink(oldName string, newName AbsPath) error {
 	header.Name = newName.String()
 	header.Linkname = oldName
 	return s.tarWriter.WriteHeader(&header)
+}
+
+// writeFile writes a regular file called name to the archive.
+func (s *TarWriterSystem) writeFile(name string, data []byte, perm fs.FileMode) error {
+	header := s.headerTemplate
+	header.Typeflag = tar.TypeReg
+	header.Name = name
+	header.Size = int64(len(data))
+	header.Mode = int64(perm)
+	if err := s.tarWriter.WriteHeader(&header); err != nil {
+		return err
+	}
+	_, err := s.tarWriter.Write(data)
+	return err
 }

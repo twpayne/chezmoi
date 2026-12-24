@@ -41,7 +41,7 @@ func TestConcurrentWalkSourceDir(t *testing.T) {
 		}
 		assert.NoError(t, concurrentWalkSourceDir(ctx, system, sourceDirAbsPath, walkFunc))
 	})
-	slices.Sort(actualSourceAbsPaths)
+	slices.SortFunc(actualSourceAbsPaths, CompareAbsPaths)
 	assert.Equal(t, expectedSourceAbsPaths, actualSourceAbsPaths)
 }
 

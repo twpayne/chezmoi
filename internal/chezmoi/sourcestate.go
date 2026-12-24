@@ -448,7 +448,7 @@ func (s *SourceState) Add(
 	options *AddOptions,
 ) error {
 	// Filter out excluded and ignored paths.
-	destAbsPaths := slices.Sorted(maps.Keys(destAbsPathInfos))
+	destAbsPaths := slices.SortedFunc(maps.Keys(destAbsPathInfos), CompareAbsPaths)
 	n := 0
 	for _, destAbsPath := range destAbsPaths {
 		switch destAbsPathInfo := destAbsPathInfos[destAbsPath]; {
@@ -769,7 +769,7 @@ DEST_ABS_PATH:
 	// Rename directories last because updates assume that directory names have
 	// not changed. Rename directories in reverse order so children are renamed
 	// before their parents.
-	oldDirAbsPaths := slices.Sorted(maps.Keys(dirRenames))
+	oldDirAbsPaths := slices.SortedFunc(maps.Keys(dirRenames), CompareAbsPaths)
 	for _, oldDirAbsPath := range slices.Backward(oldDirAbsPaths) {
 		newDirAbsPath := dirRenames[oldDirAbsPath]
 		if err := sourceSystem.Rename(oldDirAbsPath, newDirAbsPath); err != nil {

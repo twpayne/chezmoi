@@ -14,6 +14,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
 )
 
@@ -31,7 +32,7 @@ func (c binShCheck) Name() string {
 
 // Run checks /bin/sh.
 func (c binShCheck) Run(config *Config) (checkResult, string) {
-	const binSh = "/bin/sh"
+	binSh := chezmoi.NewAbsPath("/bin/sh")
 
 	var messages []string
 
@@ -51,7 +52,7 @@ func (c binShCheck) Run(config *Config) (checkResult, string) {
 	// Secondly, check /bin/sh's environment variables. Report anything that
 	// contains "VERSION" or "version" in the key.
 	output := &bytes.Buffer{}
-	cmd := exec.Command(binSh, "-c", "set")
+	cmd := exec.Command(binSh.String(), "-c", "set")
 	cmd.Stdout = output
 	switch err := config.baseSystem.RunCmd(cmd); {
 	case err != nil:
