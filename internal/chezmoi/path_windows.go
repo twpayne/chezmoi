@@ -11,35 +11,33 @@ var DevNullAbsPath = NewAbsPath("NUL:")
 // slashes, performing tilde expansion, making the path absolute, and converting
 // the volume name to uppercase.
 func NewAbsPathFromExtPath(extPath string, homeDirAbsPath AbsPath) (AbsPath, error) {
-	extPath = filepath.Clean(extPath)
+	// Expand tildes before cleaning extPath, otherwise filepath.Clean treats ~ as
+	// a regular path component and, for example, cleans ~/.. to the current
+	// directory.
 	switch {
 	case extPath == "~":
 		return homeDirAbsPath, nil
 	case len(extPath) >= 2 && extPath[0] == '~' && isSlash(extPath[1]):
 		return homeDirAbsPath.JoinString(filepath.ToSlash(extPath[2:])), nil
 	case filepath.IsAbs(extPath):
-		return NewAbsPath(volumeNameToUpper(extPath)).ToSlash(), nil
+		return NewAbsPath(volumeNameToUpper(filepath.Clean(extPath))), nil
 	default:
 		extPath, err := filepath.Abs(extPath)
 		if err != nil {
 			return EmptyAbsPath, err
 		}
-		return NewAbsPath(volumeNameToUpper(extPath)).ToSlash(), nil
+		return NewAbsPath(volumeNameToUpper(extPath)), nil
 	}
 }
 
 // NormalizePath returns path normalized. On Windows, normalized paths are
 // absolute paths with a uppercase volume name and forward slashes.
 func NormalizePath(path string) (AbsPath, error) {
-	var err error
-	path, err = filepath.Abs(path)
+	absPath, err := filepath.Abs(path)
 	if err != nil {
 		return EmptyAbsPath, err
 	}
-	if n := volumeNameLen(path); n > 0 {
-		path = strings.ToUpper(path[:n]) + path[n:]
-	}
-	return NewAbsPath(path).ToSlash(), nil
+	return NewAbsPath(volumeNameToUpper(absPath)), nil
 }
 
 // normalizeLinkname returns linkname normalized. On Windows, backslashes are
@@ -52,8 +50,8 @@ func normalizeLinkname(linkname string) string {
 	return filepath.ToSlash(linkname)
 }
 
-// volumeNameLen returns length of the leading volume name on Windows. It
-// returns 0 elsewhere.
+// volumeNameLen returns the length of path's leading volume name, or 0 if path
+// does not have one.
 func volumeNameLen(path string) int {
 	if len(path) < 2 {
 		return 0

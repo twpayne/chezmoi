@@ -2,6 +2,7 @@ package chezmoi
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"testing"
@@ -47,12 +48,43 @@ func TestNewAbsPathFromExtPath(t *testing.T) {
 			extPath:  `~\file`,
 			expected: homeDirAbsPath.JoinString("file"),
 		},
+		{
+			name:     "tilde_slash",
+			extPath:  "~/",
+			expected: homeDirAbsPath,
+		},
+		{
+			name:     "tilde_parent",
+			extPath:  "~/..",
+			expected: homeDirAbsPath.Dir(),
+		},
+		{
+			name:     "tilde_parent_file",
+			extPath:  "~/../other/file",
+			expected: homeDirAbsPath.Dir().JoinString("other/file"),
+		},
+		{
+			name:     "tilde_parent_file_windows",
+			extPath:  `~\..\other\file`,
+			expected: homeDirAbsPath.Dir().JoinString("other/file"),
+		},
+		{
+			name:     "dot_tilde",
+			extPath:  "./~",
+			expected: wdAbsPath.JoinString("~"),
+		},
+		{
+			name:     "abs_unclean",
+			extPath:  homeDirAbsPath.String() + "/dir/../file",
+			expected: homeDirAbsPath.JoinString("file"),
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			chezmoitest.SkipUnlessGOOS(t, tc.name)
 
 			actual, err := NewAbsPathFromExtPath(tc.extPath, homeDirAbsPath)
 			assert.NoError(t, err)
+			assert.Equal(t, filepath.ToSlash(filepath.Clean(actual.String())), actual.String())
 			normalizedActual, err := NormalizePath(actual.String())
 			assert.NoError(t, err)
 			expected, err := NormalizePath(tc.expected.String())
