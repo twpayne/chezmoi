@@ -27,7 +27,7 @@ cmp $HOME/.vim/bundle/symlink_example $CHEZMOISOURCEDIR/dot_vim/external_bundle/
 isdir $HOME/.private
 cmpmod 700 $HOME/.private
 cmp $HOME/.private/file golden/file
-cmpmod 644 $HOME/.private/file
+cmpmod 666 $HOME/.private/file
 
 -- golden/file --
 # contents of .private/file
