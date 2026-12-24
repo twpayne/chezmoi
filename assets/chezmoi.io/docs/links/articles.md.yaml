@@ -793,6 +793,10 @@ articles:
   lang: JP
   title: chezmoi で dotfiles 管理を始めた
   url: https://kawachodev.hatenablog.jp/entry/dotfiles_chezmoi
+- date: '2026-11-26'
+  version: 2.74.2
+  title: 'SSH, dotfiles and secrets, part 1: the PC'
+  url: https://theskull.org/ssh-dotfiles-and-secrets-part-1/
 - date: '2026-12-03'
   version: 2.74.2
   title: Setting up a new machine with chezmoi
