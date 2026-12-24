@@ -71,6 +71,7 @@ main() {
 	esac
 	case "${GOARCH}" in
 	386) arch=i386 ;;
+	mips64 | mips64le) arch="${GOARCH}_hardfloat" ;;
 	*) arch="${GOARCH}" ;;
 	esac
 
@@ -103,6 +104,8 @@ main() {
 	fi
 
 	if [ -n "${1+n}" ]; then
+		# exec replaces the shell so the EXIT trap will not run
+		rm -rf -- "${tmpdir}"
 		exec "${BINDIR}/${BINARY}" "${@}"
 	fi
 }
@@ -152,6 +155,7 @@ get_goarch() {
 	i386) goarch="386" ;;
 	i686) goarch="386" ;;
 	i86pc) goarch="amd64" ;;
+	loongarch64) goarch="loong64" ;;
 	x86) goarch="386" ;;
 	x86_64) goarch="amd64" ;;
 	*) goarch="${arch}" ;;
@@ -166,7 +170,8 @@ check_goos_goarch() {
 	darwin/arm64) return 0 ;;
 	freebsd/386) return 0 ;;
 	freebsd/amd64) return 0 ;;
-	freebsd/arm) return 0 ;;
+	freebsd/armv5) return 0 ;;
+	freebsd/armv6) return 0 ;;
 	freebsd/arm64) return 0 ;;
 	linux/386) return 0 ;;
 	linux/amd64) return 0 ;;
@@ -182,13 +187,14 @@ check_goos_goarch() {
 	linux/s390x) return 0 ;;
 	openbsd/386) return 0 ;;
 	openbsd/amd64) return 0 ;;
-	openbsd/arm) return 0 ;;
+	openbsd/armv5) return 0 ;;
+	openbsd/armv6) return 0 ;;
 	openbsd/arm64) return 0 ;;
 	openbsd/ppc64) return 0 ;;
 	windows/386) return 0 ;;
 	windows/amd64) return 0 ;;
 	*)
-		log_crit '%s: unsupported platform\n' "${1}" 1>&2
+		log_crit "${1}: unsupported platform"
 		return 1
 		;;
 	esac
@@ -247,16 +253,16 @@ real_tag() {
 		log_err "real_tag error determining real tag of GitHub release ${tag}"
 		return 1
 	fi
-	if [ -z "${real_tag}" ]; then
-		return 1
-	fi
 	log_debug "found tag ${real_tag} for ${tag}"
 	printf '%s' "${real_tag}"
 }
 
 http_get() {
 	tmpfile="$(mktemp)"
-	http_download "${tmpfile}" "${1}" "${2}" || return 1
+	if ! http_download "${tmpfile}" "${1}" "${2}"; then
+		rm -f "${tmpfile}"
+		return 1
+	fi
 	body="$(cat "${tmpfile}")"
 	rm -f "${tmpfile}"
 	printf '%s\n' "${body}"
@@ -315,7 +321,7 @@ hash_sha256() {
 		printf '%s' "${hash}" | cut -d ' ' -f 1
 	elif is_command openssl; then
 		hash="$(openssl dgst -sha256 "${target}")" || return 1
-		printf '%s' "${hash}" | cut -d ' ' -f a
+		printf '%s\n' "${hash}" | sed 's/^.* //'
 	else
 		log_crit "hash_sha256 unable to find command to compute SHA256 hash"
 		return 1
