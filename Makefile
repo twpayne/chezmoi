@@ -117,10 +117,11 @@ coverage:
 
 .PHONY: capslock
 capslock:
-	${GO} tool capslock -output=package > .config/capslock-summary.json || rm -rf .config/capslock-summary.json
+	${GO} tool capslock -packages=. -output=package > .config/capslock-summary.json
 
 .PHONY: lint
 lint: ensure-golangci-lint shellcheck
+	${GO} tool actionlint
 	${GO} tool editorconfig-checker -config=.config/editorconfig-checker.json
 	./assets/bin/golangci-lint run
 	${GO} tool lint-whitespace
@@ -199,4 +200,5 @@ update-go-tools:
 		github.com/editorconfig-checker/editorconfig-checker/v4@latest \
 		github.com/google/capslock@latest \
 		github.com/josephspurrier/goversioninfo@latest \
+		github.com/rhysd/actionlint@latest \
 		github.com/twpayne/find-typos@latest

@@ -99,7 +99,7 @@ jobs:
         key: alpine-go-${{ hashFiles('**/go.sum') }}
         restore-keys: |
           alpine-go-
-        lookup-only: true
+        lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }} # do not restore caches in release runs
     - name: test
       env:
         CHEZMOI_GITHUB_TOKEN: ${{ secrets.CHEZMOI_GITHUB_TOKEN }}
@@ -123,7 +123,7 @@ jobs:
         key: archlinux-go-${{ hashFiles('**/go.sum') }}
         restore-keys: |
           archlinux-go-
-        lookup-only: true
+        lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }} # do not restore caches in release runs
     - name: test
       env:
         CHEZMOI_GITHUB_TOKEN: ${{ secrets.CHEZMOI_GITHUB_TOKEN }}
@@ -148,7 +148,7 @@ jobs:
         go-version: ${{ needs.versions.outputs.go-version }}
     - name: build
       run: |
-        go build -v ./...
+        go build ./...
     - name: run
       run: |
         go tool chezmoi --version
@@ -180,20 +180,16 @@ jobs:
       contents: read
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
-      if: github.event_name == 'push' || needs.changes.outputs.code == 'true'
       with:
         fetch-depth: 0
         persist-credentials: false
     - uses: $/.github/actions/setup-go
-      if: github.event_name == 'push' || needs.changes.outputs.code == 'true'
       with:
         go-version: oldstable
     - name: build
-      if: github.event_name == 'push' || needs.changes.outputs.code == 'true'
       run: |
-        go build -v ./...
+        go build ./...
     - name: run
-      if: github.event_name == 'push' || needs.changes.outputs.code == 'true'
       run: |
         go tool chezmoi --version
   test-release:
@@ -219,12 +215,12 @@ jobs:
         sudo apt-get --quiet update
         sudo apt-get --no-install-suggests --no-install-recommends --quiet --yes install musl-tools snapcraft
         mkdir -p /opt/chocolatey
-        wget -q -O - "https://github.com/chocolatey/choco/releases/download/${NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION}/chocolatey.v${NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION}.tar.gz" | tar -xz -C "/opt/chocolatey"
+        wget -q -O - "https://github.com/chocolatey/choco/releases/download/${NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION}/chocolatey.v${NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION}.tar.gz" | tar -xz -C "/opt/chocolatey"
         echo '#!/bin/bash' >> /usr/local/bin/choco
         echo 'mono /opt/chocolatey/choco.exe $@' >> /usr/local/bin/choco
         chmod +x /usr/local/bin/choco
       env:
-        NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION: ${{ needs.versions.outputs.chocolately-version }}
+        NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION: ${{ needs.versions.outputs.chocolatey-version }}
     - name: create-syso
       run: |
         make create-syso
@@ -303,7 +299,7 @@ jobs:
     - name: build
       if: github.event_name == 'push' || needs.changes.outputs.code == 'true' || matrix.umask == '022'
       run: |
-        go build -v ./...
+        go build ./...
     - name: run
       if: github.event_name == 'push' || needs.changes.outputs.code == 'true' || matrix.umask == '022'
       run: |
@@ -333,7 +329,7 @@ jobs:
         version: ${{ needs.versions.outputs.uv-version }}
     - name: install-website-dependencies
       run: |
-        uv python install ${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}
+        uv python install "${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}"
         uv sync --locked
       env:
         NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION: ${{ needs.versions.outputs.python-version }}
@@ -377,7 +373,7 @@ jobs:
         go-version: ${{ needs.versions.outputs.go-version }}
     - name: build
       run: |
-        go build -v ./...
+        go build ./...
     - name: run
       run: |
         go tool chezmoi --version
@@ -410,11 +406,10 @@ jobs:
     - name: capslock
       run: |
         make capslock
-        # git diff --exit-code # FIXME re-enable
-    # FIXME re-enable when https://github.com/rhysd/actionlint/issues/711 is fixed
-    #- name: actionlint
-    #  run: |
-    #    go tool actionlint
+        git diff --exit-code
+    - name: actionlint
+      run: |
+        go tool actionlint
     - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1   # v0.9.2
     - uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38   # 2.0.0
       with:
@@ -481,6 +476,7 @@ jobs:
     - test-alpine
     - test-archlinux
     - test-macos
+    - test-oldstable-go
     - test-release
     - test-ubuntu
     - test-website
@@ -495,12 +491,12 @@ jobs:
         sudo apt-get --quiet update
         sudo apt-get --no-install-suggests --no-install-recommends --quiet --yes install musl-tools snapcraft
         mkdir -p /opt/chocolatey
-        wget -q -O - "https://github.com/chocolatey/choco/releases/download/${NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION}/chocolatey.v${NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION}.tar.gz" | tar -xz -C "/opt/chocolatey"
+        wget -q -O - "https://github.com/chocolatey/choco/releases/download/${NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION}/chocolatey.v${NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION}.tar.gz" | tar -xz -C "/opt/chocolatey"
         echo '#!/bin/bash' >> /usr/local/bin/choco
         echo 'mono /opt/chocolatey/choco.exe $@' >> /usr/local/bin/choco
         chmod +x /usr/local/bin/choco
       env:
-        NEEDS_VERSIONS_OUTPUTS_CHOCOLATELY_VERSION: ${{ needs.versions.outputs.chocolately-version }}
+        NEEDS_VERSIONS_OUTPUTS_CHOCOLATEY_VERSION: ${{ needs.versions.outputs.chocolatey-version }}
     - name: check-snapcraft-credentials
       run: snapcraft whoami
       env:
@@ -556,7 +552,7 @@ jobs:
     - name: prepare-chezmoi.io
       run: |
         uv sync --locked
-        uv python install ${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}
+        uv python install "${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}"
         uv run -v task build-docs
       env:
         CHEZMOI_GITHUB_TOKEN: ${{ secrets.CHEZMOI_GITHUB_TOKEN }}
