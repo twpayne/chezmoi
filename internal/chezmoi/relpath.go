@@ -36,8 +36,7 @@ func NewRelPathFromComponents(components ...RelPath) RelPath {
 // NewUntrustedRelPath returns a clean version of path that does not escape its
 // parent directory.
 func NewUntrustedRelPath(relPath string) (RelPath, error) {
-	if !filepath.IsLocal(relPath) ||
-		strings.IndexByte(relPath, '\x00') != -1 {
+	if !filepath.IsLocal(relPath) || strings.Contains(relPath, "\x00") {
 		return RelPath{}, InvalidPathError(relPath)
 	}
 	cleanSlashRelPath := path.Clean(filepath.ToSlash(relPath))
@@ -81,12 +80,10 @@ func (p RelPath) IsEmpty() bool {
 
 // Join appends relPaths to p.
 func (p RelPath) Join(relPaths ...RelPath) RelPath {
-	relPathStrs := make([]string, 0, len(relPaths)+1)
-	if p.relPath != "" {
-		relPathStrs = append(relPathStrs, p.relPath)
-	}
-	for _, relPath := range relPaths {
-		relPathStrs = append(relPathStrs, relPath.String())
+	relPathStrs := make([]string, len(relPaths)+1)
+	relPathStrs[0] = p.relPath
+	for i, relPath := range relPaths {
+		relPathStrs[i+1] = relPath.String()
 	}
 	return NewRelPath(path.Join(relPathStrs...))
 }
@@ -95,7 +92,7 @@ func (p RelPath) Join(relPaths ...RelPath) RelPath {
 func (p RelPath) JoinString(ss ...string) RelPath {
 	strs := make([]string, len(ss)+1)
 	strs[0] = p.relPath
-	copy(strs[1:len(ss)+1], ss)
+	copy(strs[1:], ss)
 	return NewRelPath(path.Join(strs...))
 }
 
@@ -124,7 +121,7 @@ func (p RelPath) SourceRelPath() SourceRelPath {
 	return NewSourceRelPath(p.relPath)
 }
 
-// Split returns p's directory and path.
+// Split returns p's directory, including any trailing slash, and file.
 func (p RelPath) Split() (dirRelPath, fileRelPath RelPath) {
 	dir, file := path.Split(p.relPath)
 	return NewRelPath(dir), NewRelPath(file)
@@ -157,8 +154,7 @@ func (p RelPath) TrimDirPrefix(dirPrefix RelPath) (RelPath, error) {
 
 // TrimTrailingSlash returns p with any trailing slash removed.
 func (p RelPath) TrimTrailingSlash() RelPath {
-	relPath, _ := strings.CutSuffix(p.relPath, "/")
-	return NewRelPath(relPath)
+	return NewRelPath(strings.TrimSuffix(p.relPath, "/"))
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.UnmarshalText.
