@@ -9,7 +9,7 @@ import (
 var (
 	// umaskStr is the umask used in tests represented as a string so it can be
 	// set with the
-	//   -ldflags="-X chezmoi.io/chezmoi/internal/chezmoitest.umaskStr=..."
+	//   -ldflags="-X chezmoi.io/chezmoi/v2/internal/chezmoitest.umaskStr=..."
 	// option to go build and go test.
 	umaskStr = "0o022"
 
