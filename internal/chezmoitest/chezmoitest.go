@@ -2,9 +2,9 @@
 package chezmoitest
 
 import (
+	"fmt"
 	"io/fs"
 	"log/slog"
-	"os"
 	"os/exec"
 	"runtime"
 	"strconv"
@@ -22,7 +22,7 @@ import (
 
 // AgeGenerateKey generates an identity in identityFile and returns the
 // recipient.
-func AgeGenerateKey(command, identityFile string) (*age.HybridRecipient, error) {
+func AgeGenerateKey(identityFile string) (*age.HybridRecipient, error) {
 	identity, err := age.GenerateHybridIdentity()
 	if err != nil {
 		return nil, err
@@ -33,8 +33,8 @@ func AgeGenerateKey(command, identityFile string) (*age.HybridRecipient, error) 
 	return identity.Recipient(), nil
 }
 
-// GPGGenerateKey generates GPG key in homeDir and returns the key and the
-// passphrase.
+// GPGGenerateKey generates a GPG key in homeDir using command and returns the
+// key and the passphrase.
 func GPGGenerateKey(command, homeDir string) (key, passphrase string, err error) {
 	key = "chezmoi-test-gpg-key"
 	passphrase = "chezmoi-test-gpg-passphrase"
@@ -47,10 +47,10 @@ func GPGGenerateKey(command, homeDir string) (key, passphrase string, err error)
 		"--pinentry-mode", "loopback",
 		"--quick-generate-key", key,
 	)
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	err = chezmoilog.LogCmdRun(slog.Default(), cmd)
-	return key, passphrase, err
+	if output, err := chezmoilog.LogCmdCombinedOutput(slog.Default(), cmd); err != nil {
+		return "", "", fmt.Errorf("%s: %w\n%s", command, err, output)
+	}
+	return key, passphrase, nil
 }
 
 // HomeDir returns the home directory.

@@ -21,7 +21,7 @@ func TestAgeEncryption(t *testing.T) {
 		t.Helper()
 
 		identityFile := filepath.Join(t.TempDir(), "chezmoi-test-age-key.txt")
-		recipient, err := chezmoitest.AgeGenerateKey(command, identityFile)
+		recipient, err := chezmoitest.AgeGenerateKey(identityFile)
 		assert.NoError(t, err)
 
 		testEncryption(t, &AgeEncryption{
@@ -165,11 +165,11 @@ func TestAgeMultipleIdentitiesAndMultipleRecipients(t *testing.T) {
 		tempDir := t.TempDir()
 
 		identityFile1 := filepath.Join(tempDir, "chezmoi-test-age-key1.txt")
-		recipient1, err := chezmoitest.AgeGenerateKey(command, identityFile1)
+		recipient1, err := chezmoitest.AgeGenerateKey(identityFile1)
 		assert.NoError(t, err)
 
 		identityFile2 := filepath.Join(tempDir, "chezmoi-test-age-key2.txt")
-		recipient2, err := chezmoitest.AgeGenerateKey(command, identityFile2)
+		recipient2, err := chezmoitest.AgeGenerateKey(identityFile2)
 		assert.NoError(t, err)
 
 		testEncryption(t, &AgeEncryption{
@@ -195,7 +195,7 @@ func TestAgeRecipientsFile(t *testing.T) {
 		tempDir := t.TempDir()
 
 		identityFile := filepath.Join(tempDir, "chezmoi-test-age-key.txt")
-		recipient, err := chezmoitest.AgeGenerateKey(command, identityFile)
+		recipient, err := chezmoitest.AgeGenerateKey(identityFile)
 		assert.NoError(t, err)
 
 		recipientsFile := filepath.Join(t.TempDir(), "chezmoi-test-age-recipients.txt")
