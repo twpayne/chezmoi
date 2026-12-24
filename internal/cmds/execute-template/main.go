@@ -24,11 +24,7 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
 )
 
-var (
-	templateDataFilename = flag.String("data", "", "data filename")
-	outputFilename       = flag.String("output", "", "output filename")
-	nonLetterRegexp      = regexp.MustCompile(`[^a-z]+`)
-)
+var nonAlnumRegexp = regexp.MustCompile(`[^0-9a-z]+`)
 
 type gitHubClient struct {
 	ctx    context.Context //nolint:containedctx
@@ -82,12 +78,16 @@ func (c *gitHubClient) gitHubListReleases(ownerRepo string) []*github.Repository
 
 func slugify(s string) string {
 	s = strings.ToLower(s)
-	s = nonLetterRegexp.ReplaceAllString(s, "-")
+	s = nonAlnumRegexp.ReplaceAllString(s, "-")
 	s = strings.Trim(s, "-")
 	return s
 }
 
 func run() error {
+	templateDataFilename := flag.String("data", "", "data filename")
+	outputFilename := flag.String("output", "", "output filename")
+	ctx := context.Background()
+
 	flag.Parse()
 
 	var templateData any
@@ -108,7 +108,7 @@ func run() error {
 	templateName := path.Base(flag.Arg(0))
 	buffer := &bytes.Buffer{}
 	funcMap := sprig.TxtFuncMap()
-	gitHubClient := newGitHubClient(context.Background())
+	gitHubClient := newGitHubClient(ctx)
 	funcMap["exists"] = func(name string) bool {
 		switch _, err := os.Stat(name); {
 		case err == nil:
@@ -125,7 +125,7 @@ func run() error {
 		return timestamp.Format(layout)
 	}
 	funcMap["output"] = func(name string, args ...string) string {
-		cmd := exec.Command(name, args...)
+		cmd := exec.CommandContext(ctx, name, args...)
 		cmd.Stderr = os.Stderr
 		out, err := cmd.Output()
 		if err != nil {
@@ -160,7 +160,7 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

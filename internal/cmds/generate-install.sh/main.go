@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	_ "embed"
 	"encoding/json"
@@ -16,15 +17,11 @@ import (
 	"github.com/goccy/go-yaml"
 
 	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	"chezmoi.io/chezmoi/v2/internal/cmds/internal/generator"
 )
 
-var (
-	binDir = flag.String("b", "bin", "binary directory")
-	output = flag.String("o", "", "output")
-
-	//go:embed install.sh.tmpl
-	installShTmpl string
-)
+//go:embed install.sh.tmpl
+var installShTmpl string
 
 type platform struct {
 	GOOS   string
@@ -42,15 +39,7 @@ func (p platform) String() string {
 	return p.GOOS + "/" + p.GOARCH
 }
 
-type platformValue struct {
-	platform
-
-	CgoSupported bool
-}
-
-type platformSet map[platform]platformValue
-
-func goToolDistList() (platformSet, error) {
+func goToolDistList() (set.Set[platform], error) {
 	cmd := exec.Command("go", "tool", "dist", "list", "-json")
 	cmd.Stderr = os.Stderr
 	data, err := cmd.Output()
@@ -58,19 +47,16 @@ func goToolDistList() (platformSet, error) {
 		return nil, err
 	}
 
-	var platformValues []platformValue
-	if err := json.Unmarshal(data, &platformValues); err != nil {
+	var platforms []platform
+	if err := json.Unmarshal(data, &platforms); err != nil {
 		return nil, err
 	}
-
-	result := make(platformSet)
-	for _, pv := range platformValues {
-		result[pv.platform] = pv
-	}
-	return result, nil
+	return set.Of(platforms...), nil
 }
 
 func run() error {
+	binDir := flag.String("b", "bin", "binary directory")
+	outputFilename := flag.String("o", "", "output filename")
 	flag.Parse()
 
 	// Read goreleaser config.
@@ -96,7 +82,7 @@ func run() error {
 	}
 
 	// Exclude unsupported platforms.
-	delete(supportedPlatforms, newPlatform("windows", "arm64"))
+	supportedPlatforms.Delete(newPlatform("windows", "arm64"))
 
 	// Build set of platforms.
 	allPlatforms := set.Of[platform]()
@@ -105,7 +91,7 @@ func run() error {
 		for _, goos := range build.GOOS {
 			for _, goarch := range build.GOARCH {
 				platform := newPlatform(goos, goarch)
-				if _, ok := supportedPlatforms[platform]; ok {
+				if supportedPlatforms.Contains(platform) {
 					buildPlatforms.Insert(platform)
 				}
 			}
@@ -124,28 +110,22 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	var outputFile *os.File
-	if *output == "" || *output == "-" {
-		outputFile = os.Stdout
-	} else {
-		outputFile, err = os.Create(*output)
-		if err != nil {
-			return err
-		}
-		defer func() { _ = outputFile.Close() }()
-	}
-	return installShTemplate.ExecuteTemplate(outputFile, "install.sh.tmpl", struct {
+	var buffer bytes.Buffer
+	if err := installShTemplate.ExecuteTemplate(&buffer, "install.sh.tmpl", struct {
 		BinDir    string
 		Platforms []platform
 	}{
 		BinDir:    *binDir,
 		Platforms: sortedPlatforms,
-	})
+	}); err != nil {
+		return err
+	}
+	return generator.WriteOutput(*outputFilename, buffer.Bytes())
 }
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

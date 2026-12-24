@@ -44,7 +44,6 @@ jobs:
           - 'assets/**/*.tmpl'
           - 'assets/docker/**'
           - 'assets/scripts/*.py'
-          - 'assets/scripts/generate-commit.go'
           - 'assets/scripts/stow-to-chezmoi.sh'
           - 'assets/vagrant/**'
           - 'completions/**'

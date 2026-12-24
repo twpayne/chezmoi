@@ -1,8 +1,6 @@
 // generate-license generates internal/cmd/license.gen.go.
 package main
 
-// FIXME merge this with internal/cmds/generate-helps
-
 import (
 	"bytes"
 	_ "embed"
@@ -10,23 +8,24 @@ import (
 	"fmt"
 	"go/format"
 	"os"
-	"strconv"
+	"regexp"
 	"strings"
 	"text/template"
-	"unicode"
 
 	"github.com/charmbracelet/glamour"
 	"github.com/charmbracelet/glamour/styles"
 
 	"chezmoi.io/chezmoi/v2/assets/chezmoi.io/docs"
+	"chezmoi.io/chezmoi/v2/internal/cmds/internal/generator"
 )
 
 //go:embed license.go.tmpl
 var licenseGoTmpl string
 
-var output = flag.String("o", "", "output")
+var trailingSpaceRegexp = regexp.MustCompile(` +\n`)
 
 func run() error {
+	outputFilename := flag.String("o", "", "output filename")
 	flag.Parse()
 
 	renderer, err := glamour.NewTermRenderer(
@@ -42,21 +41,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	license = trailingSpaceRegexp.ReplaceAllString(license, "\n")
 
 	licenseGoTemplate, err := template.New("license.go.tmpl").Funcs(template.FuncMap{
-		"splitAndQuoteLines": func(s string) string {
-			lines := strings.Split(s, "\n")
-			quotedLines := make([]string, len(lines))
-			for i, line := range lines {
-				line = strings.TrimRightFunc(line, unicode.IsSpace)
-				if i == len(lines)-1 {
-					quotedLines[i] = strconv.Quote(line)
-				} else {
-					quotedLines[i] = strconv.Quote(line + "\n")
-				}
-			}
-			return strings.Join(quotedLines, " +\n")
-		},
+		"splitAndQuoteLines": generator.SplitAndQuoteLines,
 	}).Parse(licenseGoTmpl)
 	if err != nil {
 		return err
@@ -68,26 +56,18 @@ func run() error {
 	}
 
 	outputBytes := buffer.Bytes()
+	// Try to format the output. If the output cannot be formatted, preserve the
+	// output instead of reporting the error to assist debugging.
 	if formattedOutput, err := format.Source(outputBytes); err == nil {
 		outputBytes = formattedOutput
 	}
 
-	if *output == "" || *output == "-" {
-		if _, err := os.Stdout.Write(outputBytes); err != nil {
-			return err
-		}
-	} else {
-		if err := os.WriteFile(*output, outputBytes, 0o666); err != nil {
-			return err
-		}
-	}
-
-	return nil
+	return generator.WriteOutput(*outputFilename, outputBytes)
 }
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

@@ -19,6 +19,7 @@ import (
 
 	"chezmoi.io/chezmoi/v2/assets/chezmoi.io/docs/reference/commands"
 	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
+	"chezmoi.io/chezmoi/v2/internal/cmds/internal/generator"
 )
 
 //go:embed helps.go.tmpl
@@ -33,14 +34,13 @@ type help struct {
 
 var (
 	unwantedEscapeSequenceRegexp = regexp.MustCompile(`\x1b\[[01]m`)
-	linkRegexp                   = regexp.MustCompile(`(?m)\[(.*?)]\[(.*?)]`)
+	linkRegexp                   = regexp.MustCompile(`\[([^\]]*)]\[([^\]]*)]`)
 	helpFlagsRegexp              = regexp.MustCompile("^### (?:`-([0-9A-Za-z])`, )?`--([-0-9A-Za-z]+)`")
 	trailingSpaceRegexp          = regexp.MustCompile(` +\n`)
-
-	output = flag.String("o", "", "output")
 )
 
 func run() error {
+	outputFilename := flag.String("o", "", "output filename")
 	flag.Parse()
 
 	dirEntries, err := commands.FS.ReadDir(".")
@@ -103,18 +103,7 @@ func run() error {
 			}
 			return strings.Join(quotedElementLines, "") + "\n"
 		},
-		"splitAndQuoteLines": func(s string) string {
-			lines := strings.Split(s, "\n")
-			quotedLines := make([]string, len(lines))
-			for i, line := range lines {
-				if i == len(lines)-1 {
-					quotedLines[i] = strconv.Quote(line)
-				} else {
-					quotedLines[i] = strconv.Quote(line + "\n")
-				}
-			}
-			return strings.Join(quotedLines, " +\n")
-		},
+		"splitAndQuoteLines": generator.SplitAndQuoteLines,
 	}
 	helpsGoTemplate, err := template.New("helps.go.tmpl").Funcs(funcMap).Parse(helpsGoTmpl)
 	if err != nil {
@@ -127,26 +116,18 @@ func run() error {
 	}
 
 	outputBytes := buffer.Bytes()
+	// Try to format the output. If the output cannot be formatted, preserve the
+	// output instead of reporting the error to assist debugging.
 	if formattedOutput, err := format.Source(outputBytes); err == nil {
 		outputBytes = formattedOutput
 	}
 
-	if *output == "" || *output == "-" {
-		if _, err := os.Stdout.Write(outputBytes); err != nil {
-			return err
-		}
-	} else {
-		if err := os.WriteFile(*output, outputBytes, 0o666); err != nil {
-			return err
-		}
-	}
-
-	return nil
+	return generator.WriteOutput(*outputFilename, outputBytes)
 }
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
@@ -189,13 +170,13 @@ func extractHelp(command string, data []byte, longHelpTermRenderer, exampleTermR
 	}
 
 	for line := range strings.SplitSeq(string(data), "\n") {
+		// An admonition ends at the first non-blank line that is not indented.
+		if state == stateInAdmonition && line != "" && !strings.HasPrefix(line, "    ") {
+			state = stateInLongHelp
+		}
 		switch state {
 		case stateReadTitle:
-			titleRegexp, err := regexp.Compile("# `" + command + "`")
-			if err != nil {
-				return nil, err
-			}
-			if !titleRegexp.MatchString(line) {
+			if !strings.HasPrefix(line, "# `"+command+"`") {
 				return nil, fmt.Errorf("expected title for '%s'", command)
 			}
 			state = stateInLongHelp
@@ -205,6 +186,8 @@ func extractHelp(command string, data []byte, longHelpTermRenderer, exampleTermR
 				// Do nothing.
 			case strings.HasPrefix(line, "!!! "):
 				state = stateInAdmonition
+			case strings.HasPrefix(line, "--8<-- "):
+				// Ignore snippet includes.
 			default:
 				longHelpLines = append(longHelpLines, line)
 			}
@@ -249,9 +232,6 @@ func renderLines(lines []string, termRenderer *glamour.TermRenderer) (string, er
 	// using Conceal in the style, but this currently has no effect. See
 	// https://github.com/charmbracelet/glamour/issues/389.
 	in = linkRegexp.ReplaceAllString(in, "$1")
-	// For some reason, the above regular expression does not work if the link
-	// spans multiple lines. Fix this with a horrible hack for upgrade.md.
-	in = strings.ReplaceAll(in, "[rate\nlimiting][rate]", "rate limiting")
 	renderedLines, err := termRenderer.Render(in)
 	if err != nil {
 		return "", err
