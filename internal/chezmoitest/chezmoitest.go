@@ -71,23 +71,25 @@ func JoinLines(lines ...string) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-// SkipUnlessGOOS calls t.Skip() if name does not match [runtime.GOOS].
-func SkipUnlessGOOS(t *testing.T, name string) {
-	t.Helper()
+// SkipUnlessGOOS skips tb if name ends with "_windows" and the tests are not
+// running on Windows, or if name ends with "_unix" and the tests are running
+// on Windows. Other names are not skipped.
+func SkipUnlessGOOS(tb testing.TB, name string) {
+	tb.Helper()
 	switch {
 	case strings.HasSuffix(name, "_windows") && runtime.GOOS != "windows":
-		t.Skip("skipping Windows test on UNIX")
+		tb.Skip("skipping Windows test on UNIX")
 	case strings.HasSuffix(name, "_unix") && runtime.GOOS == "windows":
-		t.Skip("skipping UNIX test on Windows")
+		tb.Skip("skipping UNIX test on Windows")
 	}
 }
 
 // WithTestFS calls f with a test filesystem populated with root.
-func WithTestFS(t *testing.T, root any, f func(vfs.FS)) {
-	t.Helper()
+func WithTestFS(tb testing.TB, root any, f func(vfs.FS)) {
+	tb.Helper()
 	fileSystem, cleanup, err := vfst.NewTestFS(root, vfst.BuilderUmask(Umask))
-	assert.NoError(t, err)
-	t.Cleanup(cleanup)
+	assert.NoError(tb, err)
+	tb.Cleanup(cleanup)
 	f(fileSystem)
 }
 
