@@ -1,6 +1,6 @@
 name: preview-docs
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] deploys the built site but does not check out or run PR code
     workflows:
     - build-docs
     types:
