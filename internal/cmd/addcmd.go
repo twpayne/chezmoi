@@ -227,7 +227,7 @@ func (c *Config) runAddCmd(cmd *cobra.Command, args []string, sourceState *chezm
 	}
 
 	if c.Add.follow && c.Add.recursive {
-		for _, absPath := range slices.Sorted(maps.Keys(destAbsPathInfos)) {
+		for _, absPath := range slices.SortedFunc(maps.Keys(destAbsPathInfos), chezmoi.CompareAbsPaths) {
 			if destAbsPathInfo := destAbsPathInfos[absPath]; destAbsPathInfo.IsDir() {
 				return errors.New(absPath.String() + ": follow and recursive are mutually exclusive for directories")
 			}

@@ -155,7 +155,7 @@ type WalkFunc func(absPath AbsPath, fileInfo fs.FileInfo, err error) error
 // Walk does not follow symlinks.
 func Walk(system System, rootAbsPath AbsPath, walkFunc WalkFunc) error {
 	outerWalkFunc := func(absPath string, fileInfo fs.FileInfo, err error) error {
-		return walkFunc(NewAbsPath(absPath).ToSlash(), fileInfo, err)
+		return walkFunc(NewAbsPath(absPath), fileInfo, err)
 	}
 	return vfs.Walk(system.UnderlyingFS(), rootAbsPath.String(), outerWalkFunc)
 }

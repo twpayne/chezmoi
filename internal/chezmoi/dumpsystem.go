@@ -52,7 +52,7 @@ type DumpSystemFileData struct {
 // A DumpSystemScriptData contains data about a script.
 type DumpSystemScriptData struct {
 	Type        DumpSystemDataType `json:"type"                  yaml:"type"`
-	Name        AbsPath            `json:"name"                  yaml:"name"`
+	Name        RelPath            `json:"name"                  yaml:"name"`
 	Contents    string             `json:"contents"              yaml:"contents"`
 	Condition   ScriptCondition    `json:"condition"             yaml:"condition"`
 	Interpreter *Interpreter       `json:"interpreter,omitempty" yaml:"interpreter,omitempty"`
@@ -100,17 +100,16 @@ func (s *DumpSystem) RunCmd(cmd *exec.Cmd) error {
 
 // RunScript implements System.RunScript.
 func (s *DumpSystem) RunScript(scriptName RelPath, dir AbsPath, data []byte, options RunScriptOptions) error {
-	scriptNameStr := scriptName.String()
 	scriptData := &DumpSystemScriptData{
 		Type:      DumpSystemDataTypeScript,
-		Name:      NewAbsPath(scriptNameStr),
+		Name:      scriptName,
 		Contents:  string(data),
 		Condition: options.Condition,
 	}
 	if !options.Interpreter.None() {
 		scriptData.Interpreter = options.Interpreter
 	}
-	return s.setData(scriptNameStr, scriptData)
+	return s.setData(scriptName.String(), scriptData)
 }
 
 // UnderlyingFS implements System.UnderlyingFS.

@@ -66,7 +66,7 @@ func TestDumpSystem(t *testing.T) {
 			},
 			"script": &DumpSystemScriptData{
 				Type:      DumpSystemDataTypeScript,
-				Name:      NewAbsPath("script"),
+				Name:      NewRelPath("script"),
 				Contents:  "# contents of script\n",
 				Condition: ScriptConditionAlways,
 			},

@@ -50,24 +50,12 @@ func (s *ZIPWriterSystem) RunCmd(cmd *exec.Cmd) error {
 
 // RunScript implements System.RunScript.
 func (s *ZIPWriterSystem) RunScript(scriptName RelPath, dir AbsPath, data []byte, options RunScriptOptions) error {
-	return s.WriteFile(NewAbsPath(scriptName.String()), data, 0o700)
+	return s.writeFile(scriptName.String(), data, 0o700)
 }
 
 // WriteFile implements System.WriteFile.
 func (s *ZIPWriterSystem) WriteFile(filename AbsPath, data []byte, perm fs.FileMode) error {
-	fileHeader := zip.FileHeader{
-		Name:               filename.String(),
-		Method:             zip.Deflate,
-		Modified:           s.modified,
-		UncompressedSize64: uint64(len(data)),
-	}
-	fileHeader.SetMode(perm)
-	fileWriter, err := s.zipWriter.CreateHeader(&fileHeader)
-	if err != nil {
-		return err
-	}
-	_, err = fileWriter.Write(data)
-	return err
+	return s.writeFile(filename.String(), data, perm)
 }
 
 // WriteSymlink implements System.WriteSymlink.
@@ -79,6 +67,23 @@ func (s *ZIPWriterSystem) WriteSymlink(oldName string, newName AbsPath) error {
 		UncompressedSize64: uint64(len(data)),
 	}
 	fileHeader.SetMode(fs.ModeSymlink)
+	fileWriter, err := s.zipWriter.CreateHeader(&fileHeader)
+	if err != nil {
+		return err
+	}
+	_, err = fileWriter.Write(data)
+	return err
+}
+
+// writeFile writes a regular file called name to the archive.
+func (s *ZIPWriterSystem) writeFile(name string, data []byte, perm fs.FileMode) error {
+	fileHeader := zip.FileHeader{
+		Name:               name,
+		Method:             zip.Deflate,
+		Modified:           s.modified,
+		UncompressedSize64: uint64(len(data)),
+	}
+	fileHeader.SetMode(perm)
 	fileWriter, err := s.zipWriter.CreateHeader(&fileHeader)
 	if err != nil {
 		return err

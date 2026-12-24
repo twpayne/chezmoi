@@ -289,7 +289,7 @@ func runMain(versionInfo VersionInfo, args []string) (err error) {
 			pluginCmd.Stdin = os.Stdin
 			pluginCmd.Stdout = os.Stdout
 			pluginCmd.Stderr = os.Stderr
-			err = config.run("", name, args[1:])
+			err = config.run(chezmoi.EmptyAbsPath, name, args[1:])
 			if persistentPostRunRootEErr := config.persistentPostRunRootE(cmd, args[1:]); persistentPostRunRootEErr != nil {
 				err = chezmoierrors.Combine(err, persistentPostRunRootEErr)
 			}

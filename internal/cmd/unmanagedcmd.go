@@ -56,7 +56,7 @@ func (c *Config) runUnmanagedCmd(cmd *cobra.Command, args []string, sourceState 
 			}
 			argsAbsPaths.Insert(argAbsPath)
 		}
-		absPaths = slices.Sorted(argsAbsPaths.All())
+		absPaths = slices.SortedFunc(argsAbsPaths.All(), chezmoi.CompareAbsPaths)
 	}
 
 	unmanagedRelPaths := set.Of[chezmoi.RelPath]()
