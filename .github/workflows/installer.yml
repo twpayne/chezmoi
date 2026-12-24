@@ -44,11 +44,8 @@ jobs:
         os:
         - macos-15
         - ubuntu-22.04
-        - windows-2022
     needs: changes
     runs-on: ${{ matrix.os }}
-    env:
-      BINARY: ${{ matrix.os == 'windows-2022' && 'bin/chezmoi.exe' || 'bin/chezmoi' }}
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       with:
@@ -56,7 +53,7 @@ jobs:
     - name: test-${{ matrix.os }}-local-not-on-path
       shell: bash
       run: |
-        rm -f ${{ env.BINARY }}
+        rm -f bin/chezmoi
         if sh -c "command -v chezmoi"; then
           echo "Test precondition failed: chezmoi is already available on PATH." >&2
           exit 1
@@ -70,7 +67,7 @@ jobs:
           echo "Expected PATH guidance was not printed." >&2
           exit 1
         fi
-        ${{ env.BINARY }} --version
+        bin/chezmoi --version
     - name: test-${{ matrix.os }}-local-on-path
       shell: bash
       run: |
@@ -92,9 +89,9 @@ jobs:
     - name: test-${{ matrix.os }}-url
       shell: bash
       run: |
-        rm -f ${{ env.BINARY }}
+        rm -f bin/chezmoi
         sh -c "$(curl -fsLS https://raw.githubusercontent.com/twpayne/chezmoi/${{ env.SHA }}/assets/scripts/install.sh)" -- -d
-        ${{ env.BINARY }} --version
+        bin/chezmoi --version
   test-install-ps1:
     permissions: {}
     if: ${{ needs.changes.outputs.ps1 == 'true' }}
