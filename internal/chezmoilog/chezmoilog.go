@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"slices"
 	"time"
+	"unicode/utf8"
 )
 
 const few = 64
@@ -21,20 +21,14 @@ type OSExecCmdLogValuer struct {
 	*exec.Cmd
 }
 
-// An OSExecExitLogValuerError wraps an [*os/exec.ExitError] and adds
-// [log/slog.LogValuer].
-type OSExecExitLogValuerError struct {
-	*exec.ExitError
-}
-
 // An OSProcessStateLogValuer wraps an [*os.ProcessState] and adds
 // [log/slog.LogValuer] functionality.
 type OSProcessStateLogValuer struct {
 	*os.ProcessState
 }
 
-// LogValuer implements log/slog.LogValuer.LogValue.
-func (cmd OSExecCmdLogValuer) LogValuer() slog.Value {
+// LogValue implements [log/slog.LogValuer.LogValue].
+func (cmd OSExecCmdLogValuer) LogValue() slog.Value {
 	var attrs []slog.Attr
 	if cmd.Path != "" {
 		attrs = append(attrs, slog.String("path", cmd.Path))
@@ -45,24 +39,10 @@ func (cmd OSExecCmdLogValuer) LogValuer() slog.Value {
 	if cmd.Dir != "" {
 		attrs = append(attrs, slog.String("dir", cmd.Dir))
 	}
-	if len(cmd.Env) != 0 {
-		attrs = append(attrs, slog.Any("env", cmd.Env))
-	}
 	return slog.GroupValue(attrs...)
 }
 
-// LogValuer implements log/slog.LogValuer.LogValue.
-func (err OSExecExitLogValuerError) LogValuer() slog.Value {
-	attrs := []slog.Attr{
-		slog.Any("processState", OSProcessStateLogValuer{err.ProcessState}),
-	}
-	if exitError, ok := errors.AsType[*exec.ExitError](err); ok {
-		attrs = append(attrs, Bytes("stderr", exitError.Stderr))
-	}
-	return slog.GroupValue(attrs...)
-}
-
-// LogValue implements log/slog.LogValuer.LogValue.
+// LogValue implements [log/slog.LogValuer.LogValue].
 func (p OSProcessStateLogValuer) LogValue() slog.Value {
 	var attrs []slog.Attr
 	if p.ProcessState != nil {
@@ -83,10 +63,14 @@ func (p OSProcessStateLogValuer) LogValue() slog.Value {
 	return slog.GroupValue(attrs...)
 }
 
+// AppendExitErrorAttrs appends attributes describing err to attrs, if err is
+// an [*os/exec.ExitError]: the exit code or pid, the user and system time,
+// and the first few bytes of any captured stderr. Otherwise, it returns attrs
+// unchanged; the error itself is logged by [InfoOrError].
 func AppendExitErrorAttrs(attrs []slog.Attr, err error) []slog.Attr {
 	exitError, ok := errors.AsType[*exec.ExitError](err)
 	if !ok {
-		return append(attrs, slog.Any("err", err))
+		return attrs
 	}
 
 	if exitError.ProcessState != nil {
@@ -101,6 +85,9 @@ func AppendExitErrorAttrs(attrs []slog.Attr, err error) []slog.Attr {
 		if systemTime := exitError.SystemTime(); systemTime != 0 {
 			attrs = append(attrs, slog.Duration("systemTime", systemTime))
 		}
+	}
+	if len(exitError.Stderr) != 0 {
+		attrs = append(attrs, FirstFewBytes("stderr", exitError.Stderr))
 	}
 
 	return attrs
@@ -117,15 +104,15 @@ func FirstFewBytes(key string, data []byte) slog.Attr {
 	return slog.String(key, string(firstFewBytesHelper(data)))
 }
 
-// LogHTTPRequest calls httpClient.Do, logs the result to logger, and returns
-// the result.
+// LogHTTPRequest calls client.Do, logs the result to logger, and returns the
+// result. Any password in the URL is redacted.
 func LogHTTPRequest(ctx context.Context, logger *slog.Logger, client *http.Client, req *http.Request) (*http.Response, error) {
 	start := time.Now()
 	resp, err := client.Do(req)
 	attrs := []slog.Attr{
 		slog.Duration("duration", time.Since(start)),
 		slog.String("method", req.Method),
-		Stringer("url", req.URL),
+		slog.String("url", req.URL.Redacted()),
 	}
 	if resp != nil {
 		attrs = append(attrs,
@@ -147,7 +134,7 @@ func LogCmdCombinedOutput(logger *slog.Logger, cmd *exec.Cmd) ([]byte, error) {
 		slog.Any("cmd", OSExecCmdLogValuer{Cmd: cmd}),
 		slog.Duration("duration", time.Since(start)),
 		slog.Int("size", len(combinedOutput)),
-		slog.Any("combinedOutput", firstFewBytesHelper(combinedOutput)),
+		FirstFewBytes("combinedOutput", combinedOutput),
 	}
 	attrs = AppendExitErrorAttrs(attrs, err)
 	InfoOrErrorContext(context.Background(), logger, "Output", err, attrs...)
@@ -162,7 +149,7 @@ func LogCmdOutput(logger *slog.Logger, cmd *exec.Cmd) ([]byte, error) {
 		slog.Any("cmd", OSExecCmdLogValuer{Cmd: cmd}),
 		slog.Duration("duration", time.Since(start)),
 		slog.Int("size", len(output)),
-		slog.Any("output", firstFewBytesHelper(output)),
+		FirstFewBytes("output", output),
 	}
 	attrs = AppendExitErrorAttrs(attrs, err)
 	InfoOrErrorContext(context.Background(), logger, "Output", err, attrs...)
@@ -208,10 +195,13 @@ func LogCmdWait(logger *slog.Logger, cmd *exec.Cmd) error {
 	return err
 }
 
+// InfoOrError logs msg and attrs to logger at info level if err is nil,
+// otherwise at error level with err. If logger is nil then nothing is logged.
 func InfoOrError(logger *slog.Logger, msg string, err error, attrs ...slog.Attr) {
 	InfoOrErrorContext(context.Background(), logger, msg, err, attrs...)
 }
 
+// InfoOrErrorContext is like [InfoOrError] but takes a context.
 func InfoOrErrorContext(ctx context.Context, logger *slog.Logger, msg string, err error, attrs ...slog.Attr) {
 	if logger == nil {
 		return
@@ -235,11 +225,20 @@ func Stringer(key string, value fmt.Stringer) slog.Attr {
 	return slog.String(key, value.String())
 }
 
-// firstFewBytesHelper returns the first few bytes of data.
+// firstFewBytesHelper returns the first few bytes of data, followed by an
+// ellipsis if data was truncated. It avoids splitting a UTF-8 encoded rune.
 func firstFewBytesHelper(data []byte) []byte {
-	if len(data) > few {
-		data = slices.Clone(data[:few])
-		data = append(data, '.', '.', '.')
+	if len(data) <= few {
+		return data
 	}
-	return data
+	n := few
+	for i := 0; i < utf8.UTFMax-1 && n > 0 && !utf8.RuneStart(data[n]); i++ {
+		n--
+	}
+	if !utf8.RuneStart(data[n]) {
+		n = few // Not valid UTF-8, so cut at few bytes.
+	}
+	result := make([]byte, n, n+3)
+	copy(result, data[:n])
+	return append(result, '.', '.', '.')
 }
