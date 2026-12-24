@@ -1,0 +1,6 @@
+# FIXME remove when https://github.com/rhysd/actionlint/issues/711 is fixed
+paths:
+  .github/workflows/*.yml:
+    ignore:
+    - '^specifying action "\$/\.github/actions/[^"@]+" in invalid format because ref is missing'
+    - '^reusable workflow call "\$/\.github/workflows/[^"@]+" at "uses" is not following the format'

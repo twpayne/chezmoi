@@ -38,7 +38,7 @@ jobs:
         version: ${{ needs.versions.outputs.uv-version }}
     - name: install-website-dependencies
       run: |
-        uv python install ${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}
+        uv python install "${NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION}"
         uv sync --locked
       env:
         NEEDS_VERSIONS_OUTPUTS_PYTHON_VERSION: ${{ needs.versions.outputs.python-version }}
