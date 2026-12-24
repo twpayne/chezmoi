@@ -61,7 +61,7 @@ func Main(versionInfo VersionInfo, args []string) int {
 	if chezmoiDev["cpuprofile"] != "" {
 		cpuProfileFile, err := os.Create(chezmoiDev["cpuprofile"])
 		if err == nil {
-			defer cpuProfileFile.Close()
+			defer func() { _ = cpuProfileFile.Close() }()
 			err = pprof.StartCPUProfile(cpuProfileFile)
 		}
 		if err == nil {
@@ -75,7 +75,7 @@ func Main(versionInfo VersionInfo, args []string) int {
 	if chezmoiDev["trace"] != "" {
 		traceFile, err := os.Create(chezmoiDev["trace"])
 		if err == nil {
-			defer traceFile.Close()
+			defer func() { _ = traceFile.Close() }()
 			err = trace.Start(traceFile)
 		}
 		if err == nil {
@@ -97,7 +97,7 @@ func Main(versionInfo VersionInfo, args []string) int {
 	if chezmoiDev["memprofile"] != "" {
 		memProfileFile, err := os.Create(chezmoiDev["memprofile"])
 		if err == nil {
-			defer memProfileFile.Close()
+			defer func() { _ = memProfileFile.Close() }()
 			runtime.GC() //nolint:revive
 			err = pprof.Lookup("allocs").WriteTo(memProfileFile, 0)
 		}
