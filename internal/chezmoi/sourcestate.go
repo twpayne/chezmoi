@@ -2529,7 +2529,7 @@ func (s *SourceState) readExternalArchive(
 	sourceStateDir := &SourceStateDir{
 		attr:          dirAttr,
 		origin:        external,
-		sourceRelPath: parentSourceRelPath.Join(NewSourceRelPath(dirAttr.SourceName())),
+		sourceRelPath: parentSourceRelPath.Join(NewSourceRelDirPath(dirAttr.SourceName())),
 		targetStateEntry: &TargetStateDir{
 			perm: fs.ModePerm &^ s.umask,
 			sourceAttr: SourceAttr{
@@ -2608,7 +2608,7 @@ func (s *SourceState) readExternalArchive(
 			sourceStateEntry = &SourceStateDir{
 				attr:             dirAttr,
 				origin:           external,
-				sourceRelPath:    parentSourceRelPath.Join(dirSourceRelPath, NewSourceRelPath(dirAttr.SourceName())),
+				sourceRelPath:    parentSourceRelPath.Join(dirSourceRelPath, NewSourceRelDirPath(dirAttr.SourceName())),
 				targetStateEntry: targetStateEntry,
 			}
 		case fileInfo.Mode()&fs.ModeType == 0:
