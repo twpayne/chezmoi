@@ -21,7 +21,7 @@ func NewSourceRelDirPath(relPath string) SourceRelPath {
 	}
 }
 
-// NewSourceRelPath returns a new SourceRelPath.
+// NewSourceRelPath returns a new SourceRelPath for a non-directory.
 func NewSourceRelPath(relPath string) SourceRelPath {
 	return SourceRelPath{
 		relPath: NewRelPath(relPath),
@@ -36,7 +36,8 @@ func (p SourceRelPath) Dir() SourceRelPath {
 	}
 }
 
-// IsEmpty returns true if p is empty.
+// IsEmpty returns true if p is the zero value. Directory paths are never empty,
+// even if their relative path is.
 func (p SourceRelPath) IsEmpty() bool {
 	return p == SourceRelPath{}
 }
@@ -66,7 +67,8 @@ func (p SourceRelPath) RelPath() RelPath {
 	return p.relPath
 }
 
-// Split returns the p's file and directory.
+// Split returns p's directory and file. The directory includes any trailing
+// slash, so callers must call Dir on it before calling TargetRelPath.
 func (p SourceRelPath) Split() (dirSourceRelPath, fileSourceRelPath SourceRelPath) {
 	dir, file := p.relPath.Split()
 	return NewSourceRelDirPath(dir.String()), NewSourceRelPath(file.String())
