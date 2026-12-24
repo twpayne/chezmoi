@@ -122,7 +122,7 @@ capslock:
 .PHONY: lint
 lint: ensure-golangci-lint shellcheck
 	${GO} tool editorconfig-checker -config=.config/editorconfig-checker.json
-	./assets/bin/golangci-lint run --config=.config/golangci.yml
+	./assets/bin/golangci-lint run
 	${GO} tool lint-whitespace
 	find . -name \*.txtar | xargs ${GO} tool lint-txtar
 	${GO} tool find-typos chezmoi .

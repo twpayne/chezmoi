@@ -469,7 +469,7 @@ jobs:
     - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6   # v10.0.0
       with:
         version: v${{ needs.versions.outputs.golangci-lint-version }}
-        args: --config=.config/golangci.yml --timeout=5m
+        args: --timeout=5m
     - name: format   # FIXME add make format-yaml
       run: |
         make format
