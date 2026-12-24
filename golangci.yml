@@ -213,9 +213,6 @@ linters:
     - linters:
       - forcetypeassert
       path: _test\.go$
-    - linters:
-      - forbidigo
-      path: assets/scripts/generate-commit.go
 formatters:
   enable:
   - gci

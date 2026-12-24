@@ -32,7 +32,7 @@ jobs:
           sh:
           - *shared
           - 'assets/scripts/install*.sh'
-          - 'internal/cmds/generate-install.sh/install.sh.tmpl'
+          - 'internal/cmds/generate-install.sh/**'
           ps1:
           - *shared
           - 'assets/scripts/install.ps1'

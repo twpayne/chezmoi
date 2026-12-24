@@ -282,6 +282,9 @@ var helps = map[string]*help{
 		),
 	},
 	"docker": {
+		longHelp: "" +
+			"  Install chezmoi, run chezmoi init --apply, and optionally execute your shell\n" +
+			"  in Docker https://docker.com/ containers.",
 		example: "" +
 			"  chezmoi docker exec $CONTAINER_ID $YOUR_GITHUB_USERNAME\n" +
 			"  chezmoi docker run -p apk alpine:latest $YOUR_GITHUB_USERNAME",

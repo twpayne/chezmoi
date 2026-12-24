@@ -14,7 +14,7 @@ import (
 var commitRegexp = regexp.MustCompile(`\A([0-9a-f]{40}) (chore(?:\([\w\-]+\))?|docs|feat|fix): ([A-Z]|bump)`)
 
 func run() error {
-	args := append([]string{"-c", "log.abbrevcommit=false", "log", "--format=oneline"}, os.Args[1:]...)
+	args := append([]string{"log", "--format=tformat:%H %s"}, os.Args[1:]...)
 	cmd := exec.Command("git", args...)
 	cmd.Stdin = os.Stdin
 	cmd.Stderr = os.Stderr
@@ -44,7 +44,7 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

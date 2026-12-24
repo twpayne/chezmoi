@@ -52,7 +52,7 @@ func lintData(filename string, data []byte) error {
 	}
 
 	if len(data) > 0 && len(lines[len(lines)-1]) != 0 {
-		errs = append(errs, fmt.Errorf("::error file=%s,line=%d::no newline at end of file", filename, len(lines)+1))
+		errs = append(errs, fmt.Errorf("::error file=%s,line=%d::no newline at end of file", filename, len(lines)))
 	}
 
 	return chezmoierrors.Combine(errs...)
@@ -92,7 +92,7 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println(err)
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
