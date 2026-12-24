@@ -98,3 +98,27 @@ func TestNormalizeLinkname(t *testing.T) {
 		})
 	}
 }
+
+func TestVolumeNameLen(t *testing.T) {
+	for _, tc := range []struct {
+		path     string
+		expected int
+	}{
+		{path: "", expected: 0},
+		{path: "rel", expected: 0},
+		{path: "/abs", expected: 0},
+		{path: "c:", expected: len("c:")},
+		{path: "C:/file", expected: len("C:")},
+		{path: `c:\file`, expected: len("c:")},
+		{path: "1:/file", expected: 0},
+		{path: `\\server`, expected: 0},
+		{path: `\\server\share`, expected: len(`\\server\share`)},
+		{path: `\\server\share\file`, expected: len(`\\server\share`)},
+		{path: "//server/share/file", expected: len("//server/share")},
+		{path: `\\.\COM1`, expected: 0},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			assert.Equal(t, tc.expected, volumeNameLen(tc.path))
+		})
+	}
+}
