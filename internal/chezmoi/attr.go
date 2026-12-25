@@ -116,7 +116,9 @@ func parseDirAttr(name string) (DirAttr, error) {
 	case strings.HasPrefix(name, literalPrefix):
 		name = name[len(literalPrefix):]
 	}
-	if name == "" || namePrefix+name == ".." {
+	// A bare "." is valid as it refers to the root of the source state, but "."
+	// with any attributes is not.
+	if name == "" || (name == "." && originalName != ".") || namePrefix+name == ".." {
 		return DirAttr{}, InvalidPathError(originalName)
 	}
 	return DirAttr{
