@@ -3,6 +3,7 @@ package chezmoi
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"filippo.io/age"
@@ -50,8 +51,12 @@ func TestAgeEncryptionMarshalUnmarshal(t *testing.T) {
 					NewAbsPath("/identity1"),
 					NewAbsPath("/identity2"),
 				},
-				Passphrase:     true,
-				Recipient:      "recipient",
+				Passphrase: true,
+				Recipient:  "recipient",
+				Recipients: []string{
+					"recipient1",
+					"recipient2",
+				},
 				RecipientsFile: NewAbsPath("/recipients-file"),
 				RecipientsFiles: []AbsPath{
 					NewAbsPath("/recipients-file1"),
@@ -91,8 +96,12 @@ func TestAgeEncryptionMarshalUnmarshalField(t *testing.T) {
 						NewAbsPath("/identity1"),
 						NewAbsPath("/identity2"),
 					},
-					Passphrase:     true,
-					Recipient:      "recipient",
+					Passphrase: true,
+					Recipient:  "recipient",
+					Recipients: []string{
+						"recipient1",
+						"recipient2",
+					},
 					RecipientsFile: NewAbsPath("/recipients-file"),
 					RecipientsFiles: []AbsPath{
 						NewAbsPath("/recipients-file1"),
@@ -137,8 +146,12 @@ func TestAgeEncryptionMarshalUnmarshalFieldEmbedded(t *testing.T) {
 							NewAbsPath("/identity1"),
 							NewAbsPath("/identity2"),
 						},
-						Passphrase:     true,
-						Recipient:      "recipient",
+						Passphrase: true,
+						Recipient:  "recipient",
+						Recipients: []string{
+							"recipient1",
+							"recipient2",
+						},
 						RecipientsFile: NewAbsPath("/recipients-file"),
 						RecipientsFiles: []AbsPath{
 							NewAbsPath("/recipients-file1"),
@@ -261,6 +274,80 @@ func TestBuiltinAgeRecipientsFile(t *testing.T) {
 		RecipientsFiles: []AbsPath{
 			NewAbsPath(recipientsFile),
 		},
+	})
+}
+
+func TestBuiltinAgeDecryptToFilePerm(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("UNIX only")
+	}
+
+	recipient, identityAbsPath := builtinAgeGenerateKey(t)
+	encryption := &AgeEncryption{
+		UseBuiltin: true,
+		Identity:   identityAbsPath,
+		Recipient:  recipient.String(),
+	}
+	ciphertext, err := encryption.Encrypt([]byte("plaintext\n"))
+	assert.NoError(t, err)
+	plaintextAbsPath := NewAbsPath(t.TempDir()).JoinString("plaintext")
+	assert.NoError(t, encryption.DecryptToFile(plaintextAbsPath, ciphertext))
+	fileInfo, err := os.Stat(plaintextAbsPath.String())
+	assert.NoError(t, err)
+	assert.Equal(t, 0, fileInfo.Mode().Perm()&0o077)
+}
+
+func TestBuiltinAgeIdentityFilePerm(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("UNIX only")
+	}
+
+	recipient, identityAbsPath := builtinAgeGenerateKey(t)
+	encryption := &AgeEncryption{
+		UseBuiltin: true,
+		Identity:   identityAbsPath,
+		Recipient:  recipient.String(),
+	}
+	ciphertext, err := encryption.Encrypt([]byte("plaintext\n"))
+	assert.NoError(t, err)
+
+	assert.NoError(t, os.Chmod(identityAbsPath.String(), 0o644))
+	_, err = encryption.Encrypt([]byte("plaintext\n"))
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "identity file has group and/or world permissions")
+	_, err = encryption.Decrypt(ciphertext)
+	assert.Error(t, err)
+	assert.Contains(t, err.Error(), "identity file has group and/or world permissions")
+}
+
+func TestBuiltinAgeUnsupportedOptions(t *testing.T) {
+	recipient, identityAbsPath := builtinAgeGenerateKey(t)
+	encryption := AgeEncryption{
+		UseBuiltin: true,
+		Identity:   identityAbsPath,
+		Recipient:  recipient.String(),
+	}
+	plaintext := []byte("plaintext\n")
+	ciphertext, err := encryption.Encrypt(plaintext)
+	assert.NoError(t, err)
+
+	t.Run("passphrase", func(t *testing.T) {
+		encryption := encryption
+		encryption.Passphrase = true
+		_, err := encryption.Encrypt(plaintext)
+		assert.IsError(t, err, errBuiltinAgePassphrase)
+		_, err = encryption.Decrypt(ciphertext)
+		assert.IsError(t, err, errBuiltinAgePassphrase)
+	})
+
+	t.Run("symmetric", func(t *testing.T) {
+		encryption := encryption
+		encryption.Symmetric = true
+		_, err := encryption.Encrypt(plaintext)
+		assert.IsError(t, err, errBuiltinAgeSymmetric)
+		actualPlaintext, err := encryption.Decrypt(ciphertext)
+		assert.NoError(t, err)
+		assert.Equal(t, plaintext, actualPlaintext)
 	})
 }
 
