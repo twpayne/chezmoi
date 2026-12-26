@@ -20,12 +20,24 @@ func TestGPGEncryption(t *testing.T) {
 	assert.NoError(t, err)
 
 	for _, tc := range []struct {
-		name      string
-		symmetric bool
+		name       string
+		recipient  string
+		recipients []string
+		symmetric  bool
+		suffix     string
 	}{
 		{
 			name:      "asymmetric",
-			symmetric: false,
+			recipient: key,
+		},
+		{
+			name:       "asymmetric_recipients",
+			recipients: []string{key},
+		},
+		{
+			name:      "asymmetric_suffix",
+			recipient: key,
+			suffix:    ".asc",
 		},
 		{
 			name:      "symmetric",
@@ -41,9 +53,27 @@ func TestGPGEncryption(t *testing.T) {
 					"--passphrase", passphrase,
 					"--pinentry-mode", "loopback",
 				},
-				Recipient: key,
-				Symmetric: tc.symmetric,
+				Recipient:  tc.recipient,
+				Recipients: tc.recipients,
+				Symmetric:  tc.symmetric,
+				Suffix:     tc.suffix,
 			})
 		})
 	}
+}
+
+func TestGPGEncryptionEncryptArgsRecipients(t *testing.T) {
+	e := &GPGEncryption{
+		Recipient:  "recipient1",
+		Recipients: []string{"recipient2", "recipient3"},
+	}
+	assert.Equal(t, []string{
+		"--armor",
+		"--output", "/ciphertext",
+		"--recipient", "recipient1",
+		"--recipient", "recipient2",
+		"--recipient", "recipient3",
+		"--encrypt",
+		"/plaintext",
+	}, e.encryptArgs(NewAbsPath("/plaintext"), NewAbsPath("/ciphertext")))
 }
