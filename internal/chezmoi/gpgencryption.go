@@ -4,7 +4,6 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
-	"runtime"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoierrors"
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
@@ -25,14 +24,8 @@ type GPGEncryption struct {
 func (e *GPGEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
 	var plaintext []byte
 	if err := withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
-		ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
-		if err := os.WriteFile(ciphertextAbsPath.String(), ciphertext, 0o600); err != nil {
-			return err
-		}
 		plaintextAbsPath := tempDirAbsPath.JoinString("plaintext")
-
-		args := e.decryptArgs(plaintextAbsPath, ciphertextAbsPath)
-		if err := e.run(args); err != nil {
+		if err := e.decryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext); err != nil {
 			return err
 		}
 
@@ -48,12 +41,7 @@ func (e *GPGEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
 // DecryptToFile implements Encryption.DecryptToFile.
 func (e *GPGEncryption) DecryptToFile(plaintextAbsPath AbsPath, ciphertext []byte) error {
 	return withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
-		ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
-		if err := os.WriteFile(ciphertextAbsPath.String(), ciphertext, 0o600); err != nil {
-			return err
-		}
-		args := e.decryptArgs(plaintextAbsPath, ciphertextAbsPath)
-		return e.run(args)
+		return e.decryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext)
 	})
 }
 
@@ -65,15 +53,9 @@ func (e *GPGEncryption) Encrypt(plaintext []byte) ([]byte, error) {
 		if err := os.WriteFile(plaintextAbsPath.String(), plaintext, 0o600); err != nil {
 			return err
 		}
-		ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
-
-		args := e.encryptArgs(plaintextAbsPath, ciphertextAbsPath)
-		if err := e.run(args); err != nil {
-			return err
-		}
 
 		var err error
-		ciphertext, err = os.ReadFile(ciphertextAbsPath.String())
+		ciphertext, err = e.encryptFile(tempDirAbsPath, plaintextAbsPath)
 		return err
 	}); err != nil {
 		return nil, err
@@ -85,15 +67,8 @@ func (e *GPGEncryption) Encrypt(plaintext []byte) ([]byte, error) {
 func (e *GPGEncryption) EncryptFile(plaintextAbsPath AbsPath) ([]byte, error) {
 	var ciphertext []byte
 	if err := withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
-		ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
-
-		args := e.encryptArgs(plaintextAbsPath, ciphertextAbsPath)
-		if err := e.run(args); err != nil {
-			return err
-		}
-
 		var err error
-		ciphertext, err = os.ReadFile(ciphertextAbsPath.String())
+		ciphertext, err = e.encryptFile(tempDirAbsPath, plaintextAbsPath)
 		return err
 	}); err != nil {
 		return nil, err
@@ -113,6 +88,16 @@ func (e *GPGEncryption) decryptArgs(plaintextAbsPath, ciphertextAbsPath AbsPath)
 	args = append(args, e.Args...)
 	args = append(args, "--decrypt", ciphertextAbsPath.String())
 	return args
+}
+
+// decryptToFile decrypts ciphertext to plaintextAbsPath, using tempDirAbsPath
+// for temporary files.
+func (e *GPGEncryption) decryptToFile(tempDirAbsPath, plaintextAbsPath AbsPath, ciphertext []byte) error {
+	ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
+	if err := os.WriteFile(ciphertextAbsPath.String(), ciphertext, 0o600); err != nil {
+		return err
+	}
+	return e.run(e.decryptArgs(plaintextAbsPath, ciphertextAbsPath))
 }
 
 // encryptArgs returns the arguments for encryption.
@@ -139,6 +124,16 @@ func (e *GPGEncryption) encryptArgs(plaintextAbsPath, ciphertextAbsPath AbsPath)
 	return args
 }
 
+// encryptFile encrypts the file at plaintextAbsPath and returns the ciphertext,
+// using tempDirAbsPath for temporary files.
+func (e *GPGEncryption) encryptFile(tempDirAbsPath, plaintextAbsPath AbsPath) ([]byte, error) {
+	ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
+	if err := e.run(e.encryptArgs(plaintextAbsPath, ciphertextAbsPath)); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(ciphertextAbsPath.String())
+}
+
 // run runs the command with args.
 func (e *GPGEncryption) run(args []string) error {
 	cmd := exec.Command(e.Command, args...)
@@ -148,7 +143,7 @@ func (e *GPGEncryption) run(args []string) error {
 	return chezmoilog.LogCmdRun(slog.Default(), cmd)
 }
 
-// withPrivateTempDir creates a private temporary and calls f.
+// withPrivateTempDir creates a private temporary directory and calls f.
 func withPrivateTempDir(f func(tempDirAbsPath AbsPath) error) (err error) {
 	var tempDir string
 	if tempDir, err = os.MkdirTemp("", "chezmoi-encryption"); err != nil {
@@ -157,11 +152,6 @@ func withPrivateTempDir(f func(tempDirAbsPath AbsPath) error) (err error) {
 	defer chezmoierrors.CombineFunc(&err, func() error {
 		return os.RemoveAll(tempDir)
 	})
-	if runtime.GOOS != "windows" {
-		if err := os.Chmod(tempDir, 0o700); err != nil {
-			return err
-		}
-	}
 
 	return f(NewAbsPath(tempDir))
 }
