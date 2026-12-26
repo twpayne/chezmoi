@@ -18,6 +18,11 @@ import (
 	"chezmoi.io/chezmoi/v2/internal/chezmoilog"
 )
 
+var (
+	errBuiltinAgePassphrase = errors.New("builtin age does not support passphrases")
+	errBuiltinAgeSymmetric  = errors.New("builtin age does not support symmetric encryption")
+)
+
 // An AgeEncryption uses age for encryption and decryption. See
 // https://age-encryption.org.
 type AgeEncryption struct {
@@ -54,7 +59,7 @@ func (e *AgeEncryption) DecryptToFile(plaintextAbsPath AbsPath, ciphertext []byt
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(plaintextAbsPath.String(), plaintext, 0o644)
+		return os.WriteFile(plaintextAbsPath.String(), plaintext, 0o600)
 	}
 
 	args := append(append(e.decryptArgs(), "--output", plaintextAbsPath.String()), e.Args...)
@@ -99,6 +104,11 @@ func (e *AgeEncryption) EncryptedSuffix() string {
 
 // builtinDecrypt decrypts ciphertext using the builtin age.
 func (e *AgeEncryption) builtinDecrypt(ciphertext []byte) ([]byte, error) {
+	// Symmetric is deliberately not checked here because files encrypted
+	// symmetrically with an age identity can be decrypted with that identity.
+	if e.Passphrase {
+		return nil, errBuiltinAgePassphrase
+	}
 	identities, err := e.builtinIdentities()
 	if err != nil {
 		return nil, err
@@ -118,8 +128,17 @@ func (e *AgeEncryption) builtinDecrypt(ciphertext []byte) ([]byte, error) {
 	return plaintextBuffer.Bytes(), nil
 }
 
-// builtinEncrypt encrypts ciphertext using the builtin age.
+// builtinEncrypt encrypts plaintext using the builtin age.
 func (e *AgeEncryption) builtinEncrypt(plaintext []byte) ([]byte, error) {
+	switch {
+	case e.Passphrase:
+		return nil, errBuiltinAgePassphrase
+	case e.Symmetric:
+		return nil, errBuiltinAgeSymmetric
+	}
+	// Identities are not needed for encryption, but check them anyway so that
+	// missing, invalid, or insecure identity files are reported before
+	// encrypting anything.
 	if _, err := e.builtinIdentities(); err != nil {
 		return nil, err
 	}

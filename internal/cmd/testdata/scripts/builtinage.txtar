@@ -17,6 +17,20 @@ grep '-----BEGIN AGE ENCRYPTED FILE-----' $CHEZMOISOURCEDIR/encrypted_dot_encryp
 exec chezmoi cat $HOME${/}.encrypted
 cmp stdout golden/.encrypted
 
+# test that builtin age returns an error when encrypting with symmetric = true, but can still decrypt
+appendline $CHEZMOICONFIGDIR/chezmoi.toml '    symmetric = true'
+! exec chezmoi encrypt golden/.encrypted
+stderr 'builtin age does not support symmetric encryption'
+exec chezmoi cat $HOME${/}.encrypted
+cmp stdout golden/.encrypted
+
+# test that builtin age returns an error with passphrase = true
+appendline $CHEZMOICONFIGDIR/chezmoi.toml '    passphrase = true'
+! exec chezmoi encrypt golden/.encrypted
+stderr 'builtin age does not support passphrases'
+! exec chezmoi cat $HOME${/}.encrypted
+stderr 'builtin age does not support passphrases'
+
 -- golden/.encrypted --
 # contents of .encrypted
 -- golden/age --
