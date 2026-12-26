@@ -4,7 +4,8 @@ import "errors"
 
 var errEncryptionNotConfigured = errors.New("encryption not configured")
 
-// NoEncryption returns an error when any method is called.
+// NoEncryption is an Encryption whose encryption and decryption methods return
+// an error.
 type NoEncryption struct{}
 
 // Decrypt implements Encryption.Decrypt.
