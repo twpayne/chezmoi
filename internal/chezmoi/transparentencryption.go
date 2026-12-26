@@ -12,26 +12,26 @@ import (
 type TransparentEncryption struct{}
 
 // Decrypt implements Encryption.Decrypt.
-func (t TransparentEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
+func (TransparentEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
 	return ciphertext, nil
 }
 
 // DecryptToFile implements Encryption.DecryptToFile.
-func (t TransparentEncryption) DecryptToFile(plaintextAbsPath AbsPath, ciphertext []byte) error {
+func (TransparentEncryption) DecryptToFile(plaintextAbsPath AbsPath, ciphertext []byte) error {
 	return maybe.WriteFile(plaintextAbsPath.String(), ciphertext, 0o600)
 }
 
 // Encrypt implements Encryption.Encrypt.
-func (t TransparentEncryption) Encrypt(plaintext []byte) ([]byte, error) {
+func (TransparentEncryption) Encrypt(plaintext []byte) ([]byte, error) {
 	return plaintext, nil
 }
 
 // EncryptFile implements Encryption.EncryptFile.
-func (t TransparentEncryption) EncryptFile(plaintextAbsPath AbsPath) ([]byte, error) {
+func (TransparentEncryption) EncryptFile(plaintextAbsPath AbsPath) ([]byte, error) {
 	return os.ReadFile(plaintextAbsPath.String())
 }
 
 // EncryptedSuffix implements Encryption.EncryptedSuffix.
-func (t TransparentEncryption) EncryptedSuffix() string {
+func (TransparentEncryption) EncryptedSuffix() string {
 	return ""
 }
