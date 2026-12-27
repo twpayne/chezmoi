@@ -65,7 +65,7 @@ The optional boolean `encrypted` field specifies whether the file or archive is
 encrypted.
 
 The optional string `decompress` specifies how the file should be decompressed.
-Supported compression formats are `bzip2`, `gzip`, `xz`, and `zstd`. Note the
+Supported compression formats are `bzip2`, `gzip`, `xz`, and `zstd`. Note that
 `.rar` and `.zip` files are archives and you must use the `archive-file` type to
 extract a single file from a `.rar` or `.zip` archive.
 
