@@ -6,7 +6,7 @@ import (
 	"io/fs"
 )
 
-// A ArchiveReaderSystem a system constructed from reading an archive.
+// An ArchiveReaderSystem is a system constructed from reading an archive.
 type ArchiveReaderSystem struct {
 	emptySystemMixin
 	noUpdateSystemMixin
