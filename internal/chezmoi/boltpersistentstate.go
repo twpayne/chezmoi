@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"slices"
 	"syscall"
 	"time"
@@ -51,10 +50,6 @@ func NewBoltPersistentState(system System, path AbsPath, mode BoltPersistentStat
 		OpenFile: func(name string, flag int, perm fs.FileMode) (*os.File, error) {
 			rawPath, err := system.RawPath(NewAbsPath(name))
 			if err != nil {
-				return nil, err
-			}
-			dir, _ := filepath.Split(rawPath.String())
-			if err := os.MkdirAll(dir, 0o700); err != nil {
 				return nil, err
 			}
 			return os.OpenFile(rawPath.String(), flag, perm)
@@ -130,7 +125,7 @@ func (b *BoltPersistentState) Data() (map[string]map[string]string, error) {
 	return data, nil
 }
 
-// Delete deletes the value associate with key in bucket. If bucket or key does
+// Delete deletes the value associated with key in bucket. If bucket or key does
 // not exist then Delete does nothing.
 func (b *BoltPersistentState) Delete(bucket, key []byte) error {
 	if b.empty {
@@ -149,7 +144,8 @@ func (b *BoltPersistentState) Delete(bucket, key []byte) error {
 	})
 }
 
-// DeleteBucket deletes the bucket.
+// DeleteBucket deletes the bucket. If bucket does not exist then DeleteBucket
+// does nothing.
 func (b *BoltPersistentState) DeleteBucket(bucket []byte) error {
 	if b.empty {
 		return nil
@@ -159,6 +155,9 @@ func (b *BoltPersistentState) DeleteBucket(bucket []byte) error {
 	}
 
 	return b.db.Update(func(tx *bbolt.Tx) error {
+		if tx.Bucket(bucket) == nil {
+			return nil
+		}
 		return tx.DeleteBucket(bucket)
 	})
 }
@@ -227,7 +226,7 @@ func (b *BoltPersistentState) open() error {
 	if b.db != nil {
 		return nil
 	}
-	if err := MkdirAll(b.system, b.path.Dir(), fs.ModePerm); err != nil {
+	if err := MkdirAll(b.system, b.path.Dir(), 0o700); err != nil {
 		return err
 	}
 	switch db, err := bbolt.Open(b.path.String(), 0o600, &b.options); {

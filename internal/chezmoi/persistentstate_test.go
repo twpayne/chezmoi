@@ -23,6 +23,7 @@ func testPersistentState(t *testing.T, constructor func() PersistentState) {
 	}()
 
 	assert.NoError(t, s1.Delete(bucket1, value))
+	assert.NoError(t, s1.DeleteBucket(bucket1))
 
 	actualValue, err := s1.Get(bucket1, key)
 	assert.NoError(t, err)
@@ -70,6 +71,7 @@ func testPersistentState(t *testing.T, constructor func() PersistentState) {
 	assert.NoError(t, err)
 	assert.Equal(t, value, actualValue)
 	assert.NoError(t, s1.DeleteBucket(bucket2))
+	assert.NoError(t, s1.DeleteBucket(bucket2)) // Deleting a non-existent bucket does nothing.
 	actualValue, err = s1.Get(bucket2, key)
 	assert.NoError(t, err)
 	assert.Zero(t, actualValue)

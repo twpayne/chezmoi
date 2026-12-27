@@ -1,7 +1,6 @@
 package chezmoi
 
 import (
-	"os"
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
@@ -52,6 +51,10 @@ func TestBoltPersistentState(t *testing.T) {
 			vfst.TestPath(path.String(),
 				vfst.TestModeIsRegular(),
 			),
+			vfst.TestPath(path.Dir().String(),
+				vfst.TestIsDir(),
+				vfst.TestModePerm(0o700),
+			),
 		)
 		actualValue, err = b1.Get(bucket, key)
 		assert.NoError(t, err)
@@ -84,6 +87,8 @@ func TestBoltPersistentState(t *testing.T) {
 		actualValue, err = b2.Get(bucket, key)
 		assert.NoError(t, err)
 		assert.Equal(t, []byte(nil), actualValue)
+
+		assert.NoError(t, b2.Close())
 	})
 }
 
@@ -103,7 +108,7 @@ func TestBoltPersistentStateMock(t *testing.T) {
 		assert.NoError(t, b.Set(bucket, key, value1))
 
 		m := NewMockPersistentState()
-		assert.NoError(t, b.CopyTo(m), err)
+		assert.NoError(t, b.CopyTo(m))
 
 		actualValue, err := m.Get(bucket, key)
 		assert.NoError(t, err)
@@ -131,15 +136,8 @@ func TestBoltPersistentStateMock(t *testing.T) {
 
 func TestBoltPersistentStateGeneric(t *testing.T) {
 	system := NewRealSystem(vfs.OSFS)
-	var tempDirs []string
-	defer func() {
-		for _, tempDir := range tempDirs {
-			assert.NoError(t, os.RemoveAll(tempDir))
-		}
-	}()
 	testPersistentState(t, func() PersistentState {
-		tempDir := t.TempDir()
-		absPath := NewAbsPath(tempDir).JoinString("chezmoistate.boltdb")
+		absPath := NewAbsPath(t.TempDir()).JoinString("chezmoistate.boltdb")
 		b, err := NewBoltPersistentState(system, absPath, BoltPersistentStateReadWrite)
 		assert.NoError(t, err)
 		return b
