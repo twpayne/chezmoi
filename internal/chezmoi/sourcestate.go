@@ -124,13 +124,12 @@ type ExternalArchive struct {
 }
 
 type ExternalChecksum struct {
-	MD5       HexBytes `json:"md5"       toml:"md5"       yaml:"md5"`
-	RIPEMD160 HexBytes `json:"ripemd160" toml:"ripemd160" yaml:"ripemd160"`
-	SHA1      HexBytes `json:"sha1"      toml:"sha1"      yaml:"sha1"`
-	SHA256    HexBytes `json:"sha256"    toml:"sha256"    yaml:"sha256"`
-	SHA384    HexBytes `json:"sha384"    toml:"sha384"    yaml:"sha384"`
-	SHA512    HexBytes `json:"sha512"    toml:"sha512"    yaml:"sha512"`
-	Size      int      `json:"size"      toml:"size"      yaml:"size"`
+	MD5    HexBytes `json:"md5"       toml:"md5"       yaml:"md5"`
+	SHA1   HexBytes `json:"sha1"      toml:"sha1"      yaml:"sha1"`
+	SHA256 HexBytes `json:"sha256"    toml:"sha256"    yaml:"sha256"`
+	SHA384 HexBytes `json:"sha384"    toml:"sha384"    yaml:"sha384"`
+	SHA512 HexBytes `json:"sha512"    toml:"sha512"    yaml:"sha512"`
+	Size   int      `json:"size"      toml:"size"      yaml:"size"`
 }
 
 type ExternalClone struct {
@@ -1780,18 +1779,6 @@ func (s *SourceState) getExternalData(
 		)
 		if gotMD5Sum := md5Sum(data); !bytes.Equal(gotMD5Sum, external.Checksum.MD5) {
 			err := fmt.Errorf("MD5 mismatch: expected %s, got %s", external.Checksum.MD5, hex.EncodeToString(gotMD5Sum))
-			errs = append(errs, err)
-		}
-	}
-
-	if external.Checksum.RIPEMD160 != nil {
-		s.warnFunc(
-			"%s: warning: insecure RIPEMD-160 checksum will be removed, use a secure hash like SHA256 instead\n",
-			externalRelPath,
-		)
-		if gotRIPEMD160Sum := ripemd160Sum(data); !bytes.Equal(gotRIPEMD160Sum, external.Checksum.RIPEMD160) {
-			format := "RIPEMD-160 mismatch: expected %s, got %s"
-			err := fmt.Errorf(format, external.Checksum.RIPEMD160, hex.EncodeToString(gotRIPEMD160Sum))
 			errs = append(errs, err)
 		}
 	}

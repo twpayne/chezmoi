@@ -18,7 +18,6 @@ import (
 
 	"github.com/spf13/cobra"
 	vfs "github.com/twpayne/go-vfs/v5"
-	"golang.org/x/crypto/ripemd160" //nolint:staticcheck
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoiregexp"
 	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
@@ -372,11 +371,6 @@ func modeTypeName(mode fs.FileMode) string {
 		return name
 	}
 	return fmt.Sprintf("0o%o: unknown type", mode.Type())
-}
-
-// ripemd160Sum returns the RIPEMD-160 sum of data.
-func ripemd160Sum(data []byte) []byte {
-	return ripemd160.New().Sum(data)
 }
 
 // sha1Sum returns the SHA1 sum of data.

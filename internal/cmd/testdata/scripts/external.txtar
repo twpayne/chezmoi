@@ -92,7 +92,6 @@ chhome home10/user
 # test that checksums are verified
 exec chezmoi apply --force
 stderr '.file: warning: insecure MD5 checksum will be removed, use a secure hash like SHA256 instead'
-stderr '.file: warning: insecure RIPEMD-160 checksum will be removed, use a secure hash like SHA256 instead'
 stderr '.file: warning: insecure SHA1 checksum will be removed, use a secure hash like SHA256 instead'
 cp $HOME/.file golden/.file
 
@@ -164,7 +163,6 @@ chhome home16/user
     checksum:
         size: 20
         md5: "49fe9018f97349cdd0a0ac7b7f668b05"
-        ripemd160: "2320636f6e74656e7473206f66202e66696c650a9c1185a5c5e9fc54612808977ee8f548b2258d31"
         sha1: "cb91d72dc73f6d984b33ac5745f1cf6f76745bd2"
         sha256: "634a4dd193c7b3b926d2e08026aa81a416fd41cec52854863b974af422495663"
         sha384: "f8545bb66433eb514727bbc61c4e4939c436d38079767f39f12b8803d6472ca1dfcd101675b20cd525f7e3d02c368b61"
