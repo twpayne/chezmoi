@@ -5,15 +5,18 @@ type byteOrderMark struct {
 	prefix []byte
 }
 
-// Byte order marks. See https://en.wikipedia.org/wiki/Byte_order_mark.
+// byteOrderMarks are the byte order marks of encodings other than UTF-8. See
+// https://en.wikipedia.org/wiki/Byte_order_mark.
 var byteOrderMarks = []byteOrderMark{
-	{
-		name:   "UTF-8",
-		prefix: []byte{0xef, 0xbb, 0xbf},
-	},
 	{
 		name:   "UTF-16 (BE)",
 		prefix: []byte{0xfe, 0xff},
+	},
+	// UTF-32 (LE) must be before UTF-16 (LE) because the latter's byte order mark is
+	// a prefix of the former's.
+	{
+		name:   "UTF-32 (LE)",
+		prefix: []byte{0xff, 0xfe, 0x00, 0x00},
 	},
 	{
 		name:   "UTF-16 (LE)",
@@ -22,14 +25,6 @@ var byteOrderMarks = []byteOrderMark{
 	{
 		name:   "UTF-32 (BE)",
 		prefix: []byte{0x00, 0x00, 0xfe, 0xff},
-	},
-	{
-		name:   "UTF-32 (LE)",
-		prefix: []byte{0xff, 0xfe, 0x00, 0x00},
-	},
-	{
-		name:   "UTF-7",
-		prefix: []byte{0x2b, 0x2f, 0x76},
 	},
 	{
 		name:   "UTF-1",

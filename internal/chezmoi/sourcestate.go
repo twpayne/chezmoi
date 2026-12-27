@@ -2324,12 +2324,13 @@ func (s *SourceState) newSourceStateFileEntryFromFile(
 			s.warnFunc("%s: invalid UTF-8\n", fileInfo.Name())
 		}
 		for _, byteOrderMark := range byteOrderMarks {
-			if bytes.HasPrefix(contents, byteOrderMark.prefix) && byteOrderMark.name != "UTF-8" {
+			if bytes.HasPrefix(contents, byteOrderMark.prefix) {
 				s.warnFunc(
 					"%s: detected %s byte order mark, ensure that template is in UTF-8\n",
 					fileInfo.Name(),
 					byteOrderMark.name,
 				)
+				break
 			}
 		}
 	}
