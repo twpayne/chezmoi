@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/klauspost/compress/gzip"
 	"github.com/klauspost/compress/zip"
 	"github.com/klauspost/compress/zstd"
 	"github.com/nwaples/rardecode/v2"
@@ -82,45 +81,30 @@ func GuessArchiveFormat(name string, data []byte) ArchiveFormat {
 
 // WalkArchive walks over all the entries in an archive.
 func WalkArchive(data []byte, format ArchiveFormat, f WalkArchiveFunc) error {
+	var compressionFormat CompressionFormat
 	switch format {
 	case ArchiveFormatRar:
 		return walkArchiveRar(data, f)
 	case ArchiveFormatZip:
 		return walkArchiveZip(bytes.NewReader(data), int64(len(data)), f)
-	}
-	// r will read bytes in tar format.
-	var r io.Reader = bytes.NewReader(data)
-	switch format {
 	case ArchiveFormatTar:
-		// Already in tar format, do nothing.
+		compressionFormat = CompressionFormatNone
 	case ArchiveFormatTarBz2:
-		// Decompress with bzip2.
-		r = bzip2.NewReader(r)
+		compressionFormat = CompressionFormatBzip2
 	case ArchiveFormatTarGz:
-		// Decompress with gzip.
-		var err error
-		r, err = gzip.NewReader(r)
-		if err != nil {
-			return err
-		}
+		compressionFormat = CompressionFormatGzip
 	case ArchiveFormatTarXz:
-		// Decompress with xz.
-		var err error
-		r, err = xz.NewReader(r)
-		if err != nil {
-			return err
-		}
+		compressionFormat = CompressionFormatXz
 	case ArchiveFormatTarZst:
-		// Decompress with zstd.
-		zstdReader, err := zstd.NewReader(r)
-		if err != nil {
-			return err
-		}
-		defer zstdReader.Close()
-		r = zstdReader
+		compressionFormat = CompressionFormatZstd
 	default:
 		return fmt.Errorf("%s: unknown archive format", format)
 	}
+	r, err := newDecompressReader(compressionFormat, bytes.NewReader(data))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = r.Close() }()
 	return walkArchiveTar(r, f)
 }
 
