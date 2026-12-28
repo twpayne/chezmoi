@@ -442,7 +442,7 @@ func (s *ExternalDiffSystem) entriesDiffer(absPath1, absPath2 AbsPath) (bool, er
 	default:
 		// Otherwise return that the entries DO differ. This code should not be
 		// reached. This does not cover the case where both entries are special
-		// files (e.g. device nodes with the same device numbers or UNIX domain
+		// files (e.g. device nodes with the same device numbers or Unix domain
 		// sockets) but chezmoi does not manage these types of entries.
 		return true, nil
 	}

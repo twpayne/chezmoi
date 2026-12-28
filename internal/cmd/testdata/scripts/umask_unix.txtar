@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 [!umask:022] skip
 
 chmod 777 $HOME/.file

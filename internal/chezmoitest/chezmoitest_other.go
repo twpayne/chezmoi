@@ -11,7 +11,7 @@ var (
 
 	// Umask is the umask used in tests.
 	//
-	// On platforms other than UNIX and Windows, Umask is zero and is not
+	// On platforms other than Unix and Windows, Umask is zero and is not
 	// applied to the process.
 	Umask = mustParseFileMode(umaskStr)
 )

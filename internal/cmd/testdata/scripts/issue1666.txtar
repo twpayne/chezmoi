@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi apply --verbose does not display scripts that are run always, but does run them
 exec chezmoi apply --verbose

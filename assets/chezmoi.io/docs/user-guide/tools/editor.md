@@ -4,7 +4,7 @@
 
 By default, chezmoi will use your preferred editor as defined by the `$VISUAL`
 or `$EDITOR` environment variables, falling back to a default editor depending
-on your operating system (`vi` on UNIX-like operating systems, `notepad.exe` on
+on your operating system (`vi` on Unix-like operating systems, `notepad.exe` on
 Windows).
 
 You can configure chezmoi to use your preferred editor by either setting the

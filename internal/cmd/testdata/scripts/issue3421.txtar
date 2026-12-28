@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi runs run_once_ and run_onchange_ scripts only once
 exec chezmoi apply

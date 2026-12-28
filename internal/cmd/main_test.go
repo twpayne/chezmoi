@@ -475,8 +475,8 @@ func cmdMkGPGConfig(ts *testscript.TestScript, neg bool, args []string) {
 	// Create a new directory for GPG. We can't use a subdirectory of the
 	// testscript's working directory because on darwin the absolute path can
 	// exceed GPG's limit of sockaddr_un.sun_path (107 characters, see man
-	// unix(7)). The limit exists because GPG creates a UNIX domain socket in
-	// its home directory and UNIX domain socket paths are limited to
+	// unix(7)). The limit exists because GPG creates a Unix domain socket in
+	// its home directory and Unix domain socket paths are limited to
 	// sockaddr_un.sun_path characters.
 	gpgHomeDir, err := os.MkdirTemp("", "test-gpg-homedir")
 	ts.Check(err)

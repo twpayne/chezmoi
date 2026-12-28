@@ -93,7 +93,7 @@ to set the indent to be `$WIDTH` spaces.
 
 ## Line endings
 
-Many of the template functions available in chezmoi primarily use UNIX-style
+Many of the template functions available in chezmoi primarily use Unix-style
 line endings (`lf`/`\n`), which may result in unexpected output when running
 `chezmoi diff` on a `modify_` template. These line endings can be overridden
 with a template directive:
@@ -105,7 +105,7 @@ with a template directive:
 | Value    | Effect                                                               |
 | -------- | -------------------------------------------------------------------- |
 | `crlf`   | Use Windows line endings (`\r\n`)                                    |
-| `lf`     | Use UNIX-style line endings (`\n`)                                   |
+| `lf`     | Use Unix-style line endings (`\n`)                                   |
 | `native` | Use platform-native line endings (`crlf` on Windows, `lf` elsewhere) |
 
 ## Missing keys

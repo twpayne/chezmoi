@@ -100,7 +100,7 @@ func (c *Config) snapRefresh() error {
 	return errUnsupportedUpgradeMethod
 }
 
-func (c *Config) upgradeUNIXPackage(_ context.Context, _ *semver.Version, _ *github.RepositoryRelease, _ bool) error {
+func (c *Config) upgradeUnixPackage(_ context.Context, _ *semver.Version, _ *github.RepositoryRelease, _ bool) error {
 	return errUnsupportedUpgradeMethod
 }
 

@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi apply with a scriptTempDir set creates a temporary directory and runs scripts from that directory
 expandenv $CHEZMOISOURCEDIR/.chezmoi.toml.tmpl

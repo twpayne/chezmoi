@@ -4,7 +4,7 @@ cp golden/create_dot_create.tmpl $CHEZMOISOURCEDIR
 exec chezmoi apply --force
 cmp $HOME/.create golden/.create
 
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 chhome home2/user
 
