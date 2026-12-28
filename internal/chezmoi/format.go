@@ -45,7 +45,7 @@ type formatTOML struct{}
 type formatYAML struct{}
 
 var (
-	// FormatsByName is a map of all FormatsByName by name.
+	// FormatsByName is a map of all formats by name.
 	FormatsByName = map[string]Format{
 		"jsonc": FormatJSONC,
 		"json":  FormatJSON,
@@ -53,7 +53,7 @@ var (
 		"yaml":  FormatYAML,
 	}
 
-	// FormatsByExtension is a map of all Formats by extension.
+	// FormatsByExtension is a map of all formats by extension.
 	FormatsByExtension = map[string]Format{
 		"jsonc": FormatJSONC,
 		"json":  FormatJSON,
@@ -61,15 +61,16 @@ var (
 		"yaml":  FormatYAML,
 		"yml":   FormatYAML,
 	}
+
+	// FormatExtensions is a sorted list of all format extensions.
 	FormatExtensions = slices.Sorted(maps.Keys(FormatsByExtension))
 )
 
 // UnmarshalFileData unmarshals data in the format guessed from filenameAbsPath.
 func UnmarshalFileData(filenameAbsPath AbsPath, data []byte, value any) error {
-	extension := strings.TrimPrefix(filenameAbsPath.Ext(), ".")
-	format, ok := FormatsByExtension[extension]
-	if !ok {
-		return fmt.Errorf("%s: unknown format", filenameAbsPath)
+	format, err := FormatFromAbsPath(filenameAbsPath)
+	if err != nil {
+		return err
 	}
 	return format.Unmarshal(data, value)
 }
@@ -157,16 +158,6 @@ func (formatTOML) Name() string {
 	return "toml"
 }
 
-// Marshal implements Format.Marshal.
-func (formatYAML) Marshal(value any) ([]byte, error) {
-	return yaml.Marshal(value)
-}
-
-// Name implements Format.Name.
-func (formatYAML) Name() string {
-	return "yaml"
-}
-
 // Unmarshal implements Format.Unmarshal.
 func (formatTOML) Unmarshal(data []byte, value any) error {
 	metadata, err := toml.Decode(string(data), value)
@@ -187,20 +178,26 @@ func (formatTOML) Unmarshal(data []byte, value any) error {
 	return nil
 }
 
+// Marshal implements Format.Marshal.
+func (formatYAML) Marshal(value any) ([]byte, error) {
+	return yaml.Marshal(value)
+}
+
+// Name implements Format.Name.
+func (formatYAML) Name() string {
+	return "yaml"
+}
+
 // Unmarshal implements Format.Unmarshal.
 func (formatYAML) Unmarshal(data []byte, value any) error {
 	decoder := yaml.NewDecoder(
 		bytes.NewReader(data),
 		yaml.DisallowUnknownField(),
 	)
-	switch err := decoder.Decode(value); {
-	case errors.Is(err, io.EOF):
-		return nil // Empty input is OK.
-	case err != nil:
+	if err := decoder.Decode(value); err != nil && !errors.Is(err, io.EOF) { // Allow empty input.
 		return err
-	default:
-		return nil
 	}
+	return nil
 }
 
 // FormatFromAbsPath returns the expected format of absPath.
@@ -212,7 +209,7 @@ func FormatFromAbsPath(absPath AbsPath) (Format, error) {
 	return format, nil
 }
 
-// formatFromExtension returns the expected format of absPath.
+// formatFromExtension returns the expected format of files with extension.
 func formatFromExtension(extension string) (Format, error) {
 	format, ok := FormatsByExtension[strings.TrimPrefix(extension, ".")]
 	if !ok {
