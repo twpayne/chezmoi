@@ -138,7 +138,8 @@ var helps = map[string]*help{
 			"  Launch a shell in the working tree (typically the source directory). chezmoi\n" +
 			"  will launch the command set by the cd.command configuration variable with\n" +
 			"  any extra arguments specified by cd.args. If this is not set, chezmoi will\n" +
-			"  attempt to detect your shell and finally fall back to an OS-specific default.\n" +
+			"  attempt to detect your shell and finally fall back to an OS-specific\n" +
+			"  default.\n" +
 			"\n" +
 			"  If the optional argument path is present, the shell will be launched in the\n" +
 			"  source directory corresponding to path.\n" +
@@ -495,8 +496,8 @@ var helps = map[string]*help{
 			"  curl -s -L -o ${TMPDIR}/oh-my-zsh-master.tar.gz https://github.\n" +
 			"com/ohmyzsh/ohmyzsh/archive/master.tar.gz\n" +
 			"  mkdir -p $(chezmoi source-path)/dot_oh-my-zsh\n" +
-			"  chezmoi import --strip-components 1 --destination ~/.oh-my-zsh ${TMPDIR}/oh-my-\n" +
-			"zsh-master.tar.gz",
+			"  chezmoi import --strip-components 1 --destination ~/.oh-my-zsh ${TMPDIR}/oh-\n" +
+			"my-zsh-master.tar.gz",
 		longFlags: set.Of(
 			"destination",
 			"exact",
@@ -522,7 +523,8 @@ var helps = map[string]*help{
 			"  repository in the source directory, chezmoi will clone the provided repo\n" +
 			"  into the source directory. If no repo is provided, chezmoi will initialize\n" +
 			"  a new Git repository.\n" +
-			"  2. If the initialized source directory contains a .chezmoi.$FORMAT.tmpl file,\n" +
+			"  2. If the initialized source directory contains a .chezmoi.$FORMAT.tmpl\n" +
+			"  file,\n" +
 			"  a new configuration file will be created using that file as a template.\n" +
 			"  3. If the --apply flag is provided, chezmoi apply is run.\n" +
 			"  4. If the --purge flag is provided, chezmoi will remove the source, config,\n" +
