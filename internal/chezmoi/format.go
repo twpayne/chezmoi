@@ -169,8 +169,22 @@ func (formatYAML) Name() string {
 
 // Unmarshal implements Format.Unmarshal.
 func (formatTOML) Unmarshal(data []byte, value any) error {
-	_, err := toml.Decode(string(data), value)
-	return err
+	metadata, err := toml.Decode(string(data), value)
+	if err != nil {
+		return err
+	}
+
+	// Disallow unknown fields, except when unmarshaling into a generic type, as
+	// there are no unknown fields and keys in nested tables are always reported
+	// as undecoded.
+	switch value.(type) {
+	case *any, *[]any, *map[string]any:
+		return nil
+	}
+	if undecodedKeys := metadata.Undecoded(); len(undecodedKeys) != 0 {
+		return fmt.Errorf("toml: unknown field %q", undecodedKeys[0].String())
+	}
+	return nil
 }
 
 // Unmarshal implements Format.Unmarshal.

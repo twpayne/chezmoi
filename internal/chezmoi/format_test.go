@@ -2,8 +2,11 @@ package chezmoi
 
 import (
 	"testing"
+	"time"
 
 	"github.com/alecthomas/assert/v2"
+
+	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
 func TestFormatJSONSingleValue(t *testing.T) {
@@ -165,6 +168,12 @@ func TestFormatEdgeCases(t *testing.T) {
 			expected: T{Key: "value"},
 		},
 		{
+			name:        "toml_unknown_field",
+			format:      FormatTOML,
+			data:        `unknown = "value"`,
+			expectedErr: `toml: unknown field "unknown"`,
+		},
+		{
 			name:        "toml_unexpected_eof",
 			format:      FormatTOML,
 			data:        `[`,
@@ -221,4 +230,63 @@ func TestFormatEdgeCases(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestFormatTOMLExternals(t *testing.T) {
+	var externals map[string]External
+	assert.NoError(t, FormatTOML.Unmarshal([]byte(chezmoitest.JoinLines(
+		`[".dir/file"]`,
+		`    type = "file"`,
+		`    refreshPeriod = "1h"`,
+		`    checksum.size = 1`,
+		`[".dir/file".filter]`,
+		`    args = ["arg"]`,
+	)), &externals))
+	assert.Equal(t, map[string]External{
+		".dir/file": {
+			Type:          ExternalTypeFile,
+			RefreshPeriod: Duration(time.Hour),
+			Checksum: ExternalChecksum{
+				Size: 1,
+			},
+			Filter: ExternalFilter{
+				Args: []string{"arg"},
+			},
+		},
+	}, externals)
+
+	err := FormatTOML.Unmarshal([]byte(chezmoitest.JoinLines(
+		`[file.checksum]`,
+		`    unknown = "value"`,
+	)), &externals)
+	assert.EqualError(t, err, `toml: unknown field "file.checksum.unknown"`)
+}
+
+func TestFormatTOMLGeneric(t *testing.T) {
+	data := []byte(chezmoitest.JoinLines(
+		`[a.b]`,
+		`    c = 1`,
+		`[[d]]`,
+		`    e = 2`,
+	))
+	expected := map[string]any{
+		"a": map[string]any{
+			"b": map[string]any{
+				"c": int64(1),
+			},
+		},
+		"d": []map[string]any{
+			{
+				"e": int64(2),
+			},
+		},
+	}
+
+	var actualMap map[string]any
+	assert.NoError(t, FormatTOML.Unmarshal(data, &actualMap))
+	assert.Equal(t, expected, actualMap)
+
+	var actualAny any
+	assert.NoError(t, FormatTOML.Unmarshal(data, &actualAny))
+	assert.Equal(t, any(expected), actualAny)
 }
