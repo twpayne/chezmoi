@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"strings"
@@ -24,17 +25,23 @@ var nightriderFrames = sync.OnceValue(func() []string {
 // An httpProgressMeter is an [http.RoundTripper] that displays the progress of
 // HTTP GET round trips with a bubbletea program.
 type httpProgressMeter struct {
-	upstream http.RoundTripper
+	upstream       http.RoundTripper
+	programOptions []tea.ProgramOption
 }
 
 // An httpProgressMeterBodyReadCloser intercepts reads from an
 // http.Response.Body in an HTTP round trip to display progress with a
-// bubbletea program.
+// bubbletea program. The program is only started on the first read because
+// callers, notably the HTTP cache, may discard responses without closing them,
+// which would otherwise leave the terminal in raw mode.
 type httpProgressMeterBodyReadCloser struct {
-	body     io.ReadCloser
-	program  *tea.Program
-	resultCh <-chan programRunResult
-	canceled *atomic.Bool
+	body      io.ReadCloser
+	program   *tea.Program // program is nil if it has not been started.
+	startOnce sync.Once
+	start     func()
+	resultCh  <-chan programRunResult
+	canceled  *atomic.Bool
+	cancel    context.CancelFunc
 }
 
 // An httpProgressModel is a bubbletea model that displays the progress of an
@@ -44,15 +51,15 @@ type httpProgressModel struct {
 	contentLength int
 	bytesRead     int
 	progress      progress.Model
-	canceled      *atomic.Bool
+	cancel        context.CancelFunc
 }
 
 // An httpSpinnerModel is a bubbletea model that displays the progress of an
 // HTTP round trip as a spinner.
 type httpSpinnerModel struct {
-	url      string
-	spinner  spinner.Model
-	canceled *atomic.Bool
+	url     string
+	spinner spinner.Model
+	cancel  context.CancelFunc
 }
 
 type readMsg struct {
@@ -70,110 +77,152 @@ type programRunResult struct {
 }
 
 // newHTTPProgressMeter returns a new httpProgressMeter.
-func newHTTPProgressMeter(upstream http.RoundTripper) *httpProgressMeter {
+func newHTTPProgressMeter(upstream http.RoundTripper, programOptions ...tea.ProgramOption) *httpProgressMeter {
 	return &httpProgressMeter{
-		upstream: upstream,
+		upstream:       upstream,
+		programOptions: programOptions,
 	}
 }
 
 // RoundTrip implements [http.RoundTripper.RoundTrip].
 func (m *httpProgressMeter) RoundTrip(req *http.Request) (*http.Response, error) {
-	resp, err := m.upstream.RoundTrip(req)
-	if err != nil || req.Method != http.MethodGet {
+	if req.Method != http.MethodGet {
+		return m.upstream.RoundTrip(req)
+	}
+
+	// Use a cancelable context so that the user can interrupt blocked reads.
+	ctx, cancel := context.WithCancel(req.Context())
+	resp, err := m.upstream.RoundTrip(req.WithContext(ctx))
+	if err != nil {
+		cancel()
 		return resp, err
 	}
-	resp.Body = newHTTPProgressMeterBodyReadCloser(resp)
+	resp.Request = req
+
+	// If the body is empty then there is no progress to display.
+	if resp.ContentLength == 0 {
+		cancel()
+		return resp, nil
+	}
+
+	resp.Body = newHTTPProgressMeterBodyReadCloser(resp, cancel, m.programOptions...)
 	return resp, nil
+}
+
+// newHTTPProgressModel returns a new bubbletea model that displays the progress
+// of an HTTP round trip.
+func newHTTPProgressModel(url string, contentLength int64, cancel context.CancelFunc) tea.Model {
+	if contentLength < 0 {
+		// Content length unknown, use a spinner.
+		return httpSpinnerModel{
+			url: url,
+			spinner: spinner.New(
+				spinner.WithSpinner(spinner.Spinner{
+					Frames: nightriderFrames(),
+					FPS:    time.Second / 60,
+				}),
+			),
+			cancel: cancel,
+		}
+	}
+
+	// Content length known, use a progress bar.
+	httpProgress := progress.New(
+		progress.WithWidth(httpProgressWidth),
+	)
+	httpProgress.Full = '#'
+	httpProgress.FullColor = ""
+	httpProgress.Empty = ' '
+	httpProgress.EmptyColor = ""
+	httpProgress.ShowPercentage = false
+	return httpProgressModel{
+		url:           url,
+		contentLength: int(contentLength),
+		progress:      httpProgress,
+		cancel:        cancel,
+	}
 }
 
 // newHTTPProgressMeterBodyReadCloser returns a new
 // httpProgressMeterBodyReadCloser that displays the progress of reading from
-// resp's Body.
-func newHTTPProgressMeterBodyReadCloser(resp *http.Response) *httpProgressMeterBodyReadCloser {
-	url := resp.Request.URL.String()
+// resp's Body. cancel must cancel the context of the request that produced resp.
+func newHTTPProgressMeterBodyReadCloser(
+	resp *http.Response,
+	cancel context.CancelFunc,
+	programOptions ...tea.ProgramOption,
+) *httpProgressMeterBodyReadCloser {
 	canceled := new(atomic.Bool)
+	model := newHTTPProgressModel(resp.Request.URL.String(), resp.ContentLength, func() {
+		canceled.Store(true)
+		cancel()
+	})
 
-	// Choose the model based on whether the content length is known.
-	var model tea.Model
-	if resp.ContentLength == 0 {
-		// Content length unknown, use a spinner.
-		httpSpinner := spinner.New(
-			spinner.WithSpinner(spinner.Spinner{
-				Frames: nightriderFrames(),
-				FPS:    time.Second / 60,
-			}),
-		)
-		model = httpSpinnerModel{
-			url:      url,
-			spinner:  httpSpinner,
-			canceled: canceled,
-		}
-	} else {
-		// Content length known, use a progress bar.
-		httpProgress := progress.New(
-			progress.WithWidth(httpProgressWidth),
-		)
-		httpProgress.Full = '#'
-		httpProgress.FullColor = ""
-		httpProgress.Empty = ' '
-		httpProgress.EmptyColor = ""
-		httpProgress.ShowPercentage = false
-		model = httpProgressModel{
-			url:           url,
-			contentLength: int(resp.ContentLength),
-			progress:      httpProgress,
-			canceled:      canceled,
-		}
-	}
-
-	// Start the bubbletea program in a separate goroutine.
-	program := tea.NewProgram(model)
-	resultCh := make(chan programRunResult, 1)
-	go func(resultCh chan<- programRunResult) {
-		defer close(resultCh)
-		model, err := program.Run()
-		resultCh <- programRunResult{
-			model: model,
-			err:   err,
-		}
-	}(resultCh)
-
-	return &httpProgressMeterBodyReadCloser{
+	rc := &httpProgressMeterBodyReadCloser{
 		body:     resp.Body,
-		program:  program,
-		resultCh: resultCh,
 		canceled: canceled,
+		cancel:   cancel,
 	}
+	rc.start = func() {
+		// Start the bubbletea program in a separate goroutine.
+		program := tea.NewProgram(model, programOptions...)
+		resultCh := make(chan programRunResult, 1)
+		go func() {
+			defer close(resultCh)
+			model, err := program.Run()
+			resultCh <- programRunResult{
+				model: model,
+				err:   err,
+			}
+		}()
+		rc.program = program
+		rc.resultCh = resultCh
+	}
+	return rc
 }
 
 // Close implements io.ReadCloser.Close. It closes the response's body and
 // terminates the bubbletea program.
 func (rc *httpProgressMeterBodyReadCloser) Close() error {
 	err := rc.body.Close()
+	rc.cancel()
+
+	// Prevent the program from starting if it has not already started.
+	rc.startOnce.Do(func() {})
+	if rc.program == nil {
+		return err
+	}
+
 	rc.program.Send(closeMsg{
 		err: err,
 	})
 	switch programRunResult := <-rc.resultCh; {
-	case err != nil:
-		return err
 	case rc.canceled.Load():
 		return chezmoi.NewExitWithCodeError(0)
+	case err != nil:
+		return err
 	default:
 		return programRunResult.err
 	}
 }
 
 // Read implements io.ReadCloser.Read. It communicates progress to the
-// bubbletea program.
+// bubbletea program. If the user cancels then it returns an error other than
+// io.EOF so that callers do not mistake truncated data for a complete response.
 func (rc *httpProgressMeterBodyReadCloser) Read(p []byte) (int, error) {
 	if rc.canceled.Load() {
-		return 0, io.EOF
+		return 0, chezmoi.NewExitWithCodeError(0)
 	}
+	rc.startOnce.Do(rc.start)
 	n, err := rc.body.Read(p)
-	rc.program.Send(readMsg{
-		n:   n,
-		err: err,
-	})
+	if rc.program != nil {
+		rc.program.Send(readMsg{
+			n:   n,
+			err: err,
+		})
+	}
+	if err != nil && rc.canceled.Load() {
+		return n, chezmoi.NewExitWithCodeError(0)
+	}
 	return n, err
 }
 
@@ -199,7 +248,7 @@ func (m httpProgressModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch msg.Type {
 		case tea.KeyCtrlC, tea.KeyEsc:
-			m.canceled.Store(true)
+			m.cancel()
 			return m, tea.Quit
 		default:
 			return m, nil
@@ -232,7 +281,7 @@ func (m httpSpinnerModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch msg.Type {
 		case tea.KeyCtrlC, tea.KeyEsc:
-			m.canceled.Store(true)
+			m.cancel()
 			return m, tea.Quit
 		default:
 			return m, nil
