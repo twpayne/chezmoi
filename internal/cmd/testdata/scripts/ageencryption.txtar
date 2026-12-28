@@ -57,7 +57,7 @@ grep '-----BEGIN AGE ENCRYPTED FILE-----' $CHEZMOISOURCEDIR/encrypted_dot_encryp
 exec chezmoi decrypt $CHEZMOISOURCEDIR${/}encrypted_dot_encrypted.age
 cmp stdout $HOME/.encrypted
 
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 chhome home2/user
 

@@ -1,5 +1,5 @@
 [unix] chmod 755 bin/git
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that the error message returned when git fails to update an external includes the target path
 exec chezmoi apply

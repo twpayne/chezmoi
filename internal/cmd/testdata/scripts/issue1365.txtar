@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi diff generates the correct output when chezmoi's config file is managed by chezmoi
 chmod 700 $CHEZMOICONFIGDIR

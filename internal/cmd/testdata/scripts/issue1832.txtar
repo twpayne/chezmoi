@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi add succeeds when changing the permissions of an intermediate directory
 exec chezmoi add $HOME/.config/fish/config

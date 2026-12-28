@@ -279,7 +279,7 @@ func TestBuiltinAgeRecipientsFile(t *testing.T) {
 
 func TestBuiltinAgeDecryptToFilePerm(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("UNIX only")
+		t.Skip("Unix only")
 	}
 
 	recipient, identityAbsPath := builtinAgeGenerateKey(t)
@@ -299,7 +299,7 @@ func TestBuiltinAgeDecryptToFilePerm(t *testing.T) {
 
 func TestBuiltinAgeIdentityFilePerm(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("UNIX only")
+		t.Skip("Unix only")
 	}
 
 	recipient, identityAbsPath := builtinAgeGenerateKey(t)

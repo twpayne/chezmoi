@@ -8,7 +8,7 @@ stdout '-----BEGIN AGE ENCRYPTED FILE-----'
 exec chezmoi execute-template '{{ "plaintext\n" | encrypt | decrypt }}'
 cmp stdout golden/plaintext
 
-[windows] stop 'remaining tests rely on UNIX path handling' # FIXME
+[windows] stop 'remaining tests rely on Unix path handling' # FIXME
 
 # test decrypt template function
 exec chezmoi encrypt --output=$HOME${/}ciphertext.age golden/plaintext

@@ -78,9 +78,9 @@ func SkipUnlessGOOS(tb testing.TB, name string) {
 	tb.Helper()
 	switch {
 	case strings.HasSuffix(name, "_windows") && runtime.GOOS != "windows":
-		tb.Skip("skipping Windows test on UNIX")
+		tb.Skip("skipping Windows test on Unix")
 	case strings.HasSuffix(name, "_unix") && runtime.GOOS == "windows":
-		tb.Skip("skipping UNIX test on Windows")
+		tb.Skip("skipping Unix test on Windows")
 	}
 }
 

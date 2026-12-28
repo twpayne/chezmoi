@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # test that chezmoi merge-all does not run the merge command if nothing is modified
 exec chezmoi merge-all

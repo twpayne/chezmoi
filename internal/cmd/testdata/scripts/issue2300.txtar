@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only' # FIXME
+[windows] skip 'Unix only' # FIXME
 
 # test that chezmoi edit --apply applies changes to a directory
 exec chezmoi edit --apply $HOME/.dir

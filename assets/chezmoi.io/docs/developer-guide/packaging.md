@@ -44,12 +44,12 @@ optional and will be stripped, so you can pass the git tag in directly.
     If you are building from a source archive, a file called `COMMIT`
     contains the commit hash.
 
-`$DATE` should be the date of the build as a UNIX timestamp or in RFC3339
+`$DATE` should be the date of the build as a Unix timestamp or in RFC3339
 format.
 
 !!! tip "Getting the value of `$DATE`"
 
-    The command `git show -s --format=%ct HEAD` returns the UNIX timestamp of
+    The command `git show -s --format=%ct HEAD` returns the Unix timestamp of
     the last commit, e.g. `1636668628`.
 
     The command `date -u +%Y-%m-%dT%H:%M:%SZ` returns the current time in

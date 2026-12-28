@@ -11,7 +11,7 @@ from ruamel.yaml import YAML
 def main() -> int:
     yaml = YAML()
     # ruamel.yaml.YAML will by default use the native line ending, which leads
-    # to differences between Windows and UNIX. Force the output to use UNIX line
+    # to differences between Windows and Unix. Force the output to use Unix line
     # endings.
     yaml.line_break = '\n'
     # ruamel.yaml.YAML will by default break long lines and introduce trailing

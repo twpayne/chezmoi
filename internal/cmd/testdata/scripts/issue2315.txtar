@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 
 # Test that chezmoi init runs run_before_ scripts before executing templates
 env PATH=$PATH:$HOME/bin

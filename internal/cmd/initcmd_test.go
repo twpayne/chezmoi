@@ -123,7 +123,7 @@ func TestIssue2137(t *testing.T) {
 
 func TestIssue2283(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("skipping UNIX test on Windows")
+		t.Skip("skipping Unix test on Windows")
 	}
 	chezmoitest.WithTestFS(t, map[string]any{
 		"/home/user/.local/share/chezmoi": map[string]any{

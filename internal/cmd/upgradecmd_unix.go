@@ -96,7 +96,7 @@ func (c *Config) snapRefresh() error {
 	return c.run(chezmoi.EmptyAbsPath, "snap", []string{"refresh", "chezmoi"})
 }
 
-func (c *Config) upgradeUNIXPackage(
+func (c *Config) upgradeUnixPackage(
 	ctx context.Context,
 	version *semver.Version,
 	rr *github.RepositoryRelease,

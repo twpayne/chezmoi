@@ -305,7 +305,7 @@ func TestAddCmd(t *testing.T) {
 
 func TestAddCmdChmod(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("skipping UNIX test on Windows")
+		t.Skip("skipping Unix test on Windows")
 	}
 
 	chezmoitest.WithTestFS(t, map[string]any{

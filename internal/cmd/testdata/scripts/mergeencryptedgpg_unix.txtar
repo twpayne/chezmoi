@@ -1,4 +1,4 @@
-[windows] skip 'UNIX only'
+[windows] skip 'Unix only'
 [!exec:gpg] skip 'gpg not found in $PATH'
 
 chmod 755 bin/edit-source
