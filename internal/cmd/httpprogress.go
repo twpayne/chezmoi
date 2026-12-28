@@ -17,7 +17,7 @@ import (
 
 const httpProgressWidth = 38
 
-var nightridgerFrames = sync.OnceValue(func() []string {
+var nightriderFrames = sync.OnceValue(func() []string {
 	return makeNightriderFrames("+", ' ', httpProgressWidth)
 })
 
@@ -99,7 +99,7 @@ func newHTTPProgressMeterBodyReadCloser(resp *http.Response) *httpProgressMeterB
 		// Content length unknown, use a spinner.
 		httpSpinner := spinner.New(
 			spinner.WithSpinner(spinner.Spinner{
-				Frames: nightridgerFrames(),
+				Frames: nightriderFrames(),
 				FPS:    time.Second / 60,
 			}),
 		)
