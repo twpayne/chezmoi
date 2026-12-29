@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"runtime"
 	"testing"
 
@@ -9,6 +8,7 @@ import (
 	"github.com/twpayne/go-vfs/v5"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
@@ -116,8 +116,7 @@ func TestIssue2137(t *testing.T) {
 		},
 	}, func(fileSystem vfs.FS) {
 		err := newTestConfig(t, fileSystem).execute([]string{"init"})
-		_, ok := errors.AsType[*chezmoi.TooOldError](err)
-		assert.True(t, ok)
+		chezmoiassert.ErrorIsType[*chezmoi.TooOldError](t, err)
 	})
 }
 

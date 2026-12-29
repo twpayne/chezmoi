@@ -12,6 +12,7 @@ import (
 	"github.com/alecthomas/assert/v2"
 	vfs "github.com/twpayne/go-vfs/v5"
 
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
@@ -147,7 +148,7 @@ func TestPrepareScriptCmd(t *testing.T) {
 				// Assert the cleanup function properly deleted the temporary script
 				assert.NoError(t, preparedScript.cleanup())
 				_, err = system.Stat(scriptAbsPath)
-				assert.True(t, errors.Is(err, fs.ErrNotExist))
+				chezmoiassert.ErrorIs(t, err, fs.ErrNotExist)
 			})
 		}
 	})
@@ -189,7 +190,7 @@ func TestPrepareScriptCmdCleansUpOnError(t *testing.T) {
 				system:                  rawPathErrorSystem,
 			},
 		)
-		assert.True(t, errors.Is(err, rawPathErr))
+		chezmoiassert.ErrorIs(t, err, rawPathErr)
 
 		dirEntries, err := system.ReadDir(NewAbsPath("/scripts"))
 		assert.NoError(t, err)

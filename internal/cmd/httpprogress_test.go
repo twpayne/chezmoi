@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"chezmoi.io/chezmoi/v2/internal/chezmoi"
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 )
 
 func TestHTTPProgressMeter(t *testing.T) {
@@ -65,14 +65,11 @@ func TestHTTPProgressMeter(t *testing.T) {
 			// stalled.
 			_, err = io.ReadFull(resp.Body, make([]byte, len(tc.body)))
 			assert.NoError(t, err)
-			body, ok := resp.Body.(*httpProgressMeterBodyReadCloser)
-			assert.True(t, ok)
+			body := chezmoiassert.Type[*httpProgressMeterBodyReadCloser](t, resp.Body)
 			go body.program.Send(tea.KeyMsg{Type: tea.KeyCtrlC})
 			_, err = io.ReadAll(resp.Body)
-			_, ok = errors.AsType[*chezmoi.ExitWithCodeError](err)
-			assert.True(t, ok)
-			_, ok = errors.AsType[*chezmoi.ExitWithCodeError](resp.Body.Close())
-			assert.True(t, ok)
+			chezmoiassert.ErrorIsType[*chezmoi.ExitWithCodeError](t, err)
+			chezmoiassert.ErrorIsType[*chezmoi.ExitWithCodeError](t, resp.Body.Close())
 		})
 	}
 }
