@@ -11690,11 +11690,11 @@ return a suitable value for <code>$COMMIT</code>.</p>
 <p>If you are building from a source archive, a file called <code>COMMIT</code>
 contains the commit hash.</p>
 </div>
-<p><code>$DATE</code> should be the date of the build as a UNIX timestamp or in RFC3339
+<p><code>$DATE</code> should be the date of the build as a Unix timestamp or in RFC3339
 format.</p>
 <div class="admonition tip">
 <p class="admonition-title">Getting the value of <code>$DATE</code></p>
-<p>The command <code>git show -s --format=%ct HEAD</code> returns the UNIX timestamp of
+<p>The command <code>git show -s --format=%ct HEAD</code> returns the Unix timestamp of
 the last commit, e.g. <code>1636668628</code>.</p>
 <p>The command <code>date -u +%Y-%m-%dT%H:%M:%SZ</code> returns the current time in
 RFC3339 format, e.g. <code>2019-11-23T18:29:25Z</code>.</p>
