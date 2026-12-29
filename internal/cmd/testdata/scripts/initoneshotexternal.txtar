@@ -1,0 +1,37 @@
+[!exec:git] skip 'git not found in $PATH'
+
+httpd www
+mkgitconfig
+
+# create a dotfiles repo containing an external
+exec chezmoi init
+cp golden/.chezmoiexternal.toml.tmpl $CHEZMOISOURCEDIR/.chezmoiexternal.toml.tmpl
+exec chezmoi git add .
+exec chezmoi git commit -- --message 'Initial commit'
+
+chhome home2/user
+
+# test that chezmoi init --one-shot purges everything after downloading an external without the HTTP cache
+mkgitconfig
+exec chezmoi init --http-cache=false --one-shot file://$WORK/home/user/.local/share/chezmoi
+cmp $HOME/.file www/.file
+! exists $HOME/.cache/chezmoi
+! exists $CHEZMOICONFIGDIR
+! exists $CHEZMOISOURCEDIR
+
+chhome home3/user
+
+# test that chezmoi init --one-shot purges everything after downloading an external with the HTTP cache
+mkgitconfig
+exec chezmoi init --one-shot file://$WORK/home/user/.local/share/chezmoi
+cmp $HOME/.file www/.file
+! exists $HOME/.cache/chezmoi
+! exists $CHEZMOICONFIGDIR
+! exists $CHEZMOISOURCEDIR
+
+-- golden/.chezmoiexternal.toml.tmpl --
+[".file"]
+    type = "file"
+    url = "{{ env "HTTPD_URL" }}/.file"
+-- www/.file --
+# contents of .file

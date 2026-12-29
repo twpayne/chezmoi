@@ -589,6 +589,9 @@ func withTestUser(t *testing.T, username string) configOption {
 		case "windows":
 			config.homeDir = "C:\\home\\" + username
 			env = "USERPROFILE"
+			// chezmoi.UserHomeDir prefers $HOME over %USERPROFILE% when running
+			// under Cygwin or MSYS2, which includes Git Bash.
+			t.Setenv("HOME", config.homeDir)
 		default:
 			config.homeDir = "/home/" + username
 			env = "HOME"
