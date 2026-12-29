@@ -9,8 +9,7 @@ chhome home2/user
 
 # test that chezmoi apply runs PowerShell scripts
 exec chezmoi apply
-unix2dos golden/stdout2 # normalize line endings before comparison
-cmp stdout golden/stdout2
+stdout '^Hello from PowerShell\r?$' # PowerShell may emit LF or CRLF
 
 chhome home3/user
 
@@ -24,8 +23,6 @@ cmp stdout golden/stdout3
 -- golden/stdout --
 Hello from Batch (.bat)
 Hello from Batch (.cmd)
--- golden/stdout2 --
-Hello from PowerShell
 -- golden/stdout3 --
 Hello from fake Python
 -- golden/stdout_override --

@@ -1,3 +1,5 @@
+[!exec:true] skip 'true not found in $PATH'
+
 mkageconfig
 mkgitconfig
 

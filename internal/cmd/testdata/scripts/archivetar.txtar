@@ -1,16 +1,20 @@
 mksourcedir
 
-[windows] unix2dos golden/archive-tar
+[windows] unix2dos golden/archive-tar # tar may emit LF or CRLF, so normalize both sides
 
 exec chezmoi archive --output=archive.tar
 exec tar -tf archive.tar
-[!openbsd] cmp stdout golden/archive-tar
-[openbsd] cmp stdout golden/archive-tar-openbsd
+cp stdout archive-tar
+[windows] unix2dos archive-tar
+[!openbsd] cmp archive-tar golden/archive-tar
+[openbsd] cmp archive-tar golden/archive-tar-openbsd
 
 exec chezmoi archive --gzip --output=archive.tar.gz
 exec tar -tzf archive.tar.gz
-[!openbsd] cmp stdout golden/archive-tar
-[openbsd] cmp stdout golden/archive-tar-openbsd
+cp stdout archive-tar-gz
+[windows] unix2dos archive-tar-gz
+[!openbsd] cmp archive-tar-gz golden/archive-tar
+[openbsd] cmp archive-tar-gz golden/archive-tar-openbsd
 
 -- golden/archive-tar --
 .create

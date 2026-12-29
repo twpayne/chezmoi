@@ -11,8 +11,9 @@ cmpenv stdout golden/managed
 
 exec chezmoi archive --gzip --output=archive.tar.gz
 exec tar -tzf archive.tar.gz
-[windows] unix2dos golden/archive
-cmp stdout golden/archive
+cp stdout archive
+unix2dos archive golden/archive # tar may emit LF or CRLF, so normalize both sides
+cmp archive golden/archive
 
 -- golden/archive --
 script.cmd
