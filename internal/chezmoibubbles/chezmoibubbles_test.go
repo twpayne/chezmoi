@@ -3,9 +3,9 @@ package chezmoibubbles
 import (
 	"testing"
 
-	"github.com/alecthomas/assert/v2"
 	tea "github.com/charmbracelet/bubbletea"
 
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 	set "chezmoi.io/chezmoi/v2/internal/chezmoiset"
 )
 
@@ -36,13 +36,11 @@ func makeKeyMsgs(s string) []tea.Msg {
 	return msgs
 }
 
-func testRunModelWithInput[M tea.Model](t *testing.T, model M, input string) M {
-	t.Helper()
+func testRunModelWithInput[M tea.Model](tb testing.TB, model M, input string) M {
+	tb.Helper()
 	for _, msg := range makeKeyMsgs(input) {
 		m, _ := model.Update(msg)
-		var ok bool
-		model, ok = m.(M)
-		assert.True(t, ok)
+		model = chezmoiassert.Type[M](tb, m)
 	}
 	return model
 }

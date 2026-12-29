@@ -3,11 +3,33 @@
 package chezmoiassert
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
 )
+
+// ErrorIs asserts that any error in err's tree matches target.
+func ErrorIs(tb testing.TB, err, target error, msgAndArgs ...any) {
+	tb.Helper()
+	if errors.Is(err, target) {
+		return
+	}
+	dflt := fmt.Sprintf("Expected %v to contain %v", err, target)
+	tb.Fatal(formatMsgAndArgs(dflt, msgAndArgs...))
+}
+
+// ErrorIsType asserts that err is of type E.
+func ErrorIsType[E error](tb testing.TB, err error, msgAndArgs ...any) {
+	tb.Helper()
+	if _, ok := err.(E); ok {
+		return
+	}
+	var zero E
+	dflt := fmt.Sprintf("Expected error to have type %T, but is has type %T", zero, err)
+	tb.Fatal(formatMsgAndArgs(dflt, msgAndArgs...))
+}
 
 // PanicsWithError asserts that fn panics with an error equal to expected.
 func PanicsWithError(tb testing.TB, expected error, fn func(), msgAndArgs ...any) {
@@ -22,6 +44,18 @@ func PanicsWithErrorString(tb testing.TB, errString string, fn func(), msgAndArg
 	tb.Helper()
 	err := requirePanicWithError(tb, "Expected function to panic with error string", fn, msgAndArgs...)
 	assert.EqualError(tb, err, errString, msgAndArgs...)
+}
+
+// Type asserts that value has type T and returns value.
+func Type[T any](tb testing.TB, value any, msgAndArgs ...any) T {
+	tb.Helper()
+	if actual, ok := value.(T); ok {
+		return actual
+	}
+	var zero T
+	dflt := fmt.Sprintf("Expected value to have type %T, but is has type %T", zero, value)
+	tb.Fatal(formatMsgAndArgs(dflt, msgAndArgs...))
+	return zero
 }
 
 // requirePanicWithError calls fn and returns the error it panics with. If fn

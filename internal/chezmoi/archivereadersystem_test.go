@@ -1,13 +1,13 @@
 package chezmoi
 
 import (
-	"errors"
 	"io/fs"
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
 
 	"chezmoi.io/chezmoi/v2/internal/archivetest"
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 )
 
 func TestArchiveReaderSystemTar(t *testing.T) {
@@ -55,14 +55,14 @@ func TestArchiveReaderSystemTar(t *testing.T) {
 	} {
 		_, err = archiveReaderSystem.Lstat(tc.absPath)
 		if tc.lstatErr != nil {
-			assert.True(t, errors.Is(err, tc.lstatErr))
+			chezmoiassert.ErrorIs(t, err, tc.lstatErr)
 		} else {
 			assert.NoError(t, err)
 		}
 
 		actualLinkname, err := archiveReaderSystem.Readlink(tc.absPath)
 		if tc.readlinkErr != nil {
-			assert.True(t, errors.Is(err, tc.readlinkErr))
+			chezmoiassert.ErrorIs(t, err, tc.readlinkErr)
 		} else {
 			assert.NoError(t, err)
 			assert.Equal(t, tc.readlink, actualLinkname)
@@ -70,7 +70,7 @@ func TestArchiveReaderSystemTar(t *testing.T) {
 
 		actualReadFileData, err := archiveReaderSystem.ReadFile(tc.absPath)
 		if tc.readFileErr != nil {
-			assert.True(t, errors.Is(err, tc.readFileErr))
+			chezmoiassert.ErrorIs(t, err, tc.readFileErr)
 		} else {
 			assert.NoError(t, err)
 			assert.Equal(t, tc.readFileData, actualReadFileData)
