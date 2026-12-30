@@ -25,7 +25,7 @@ func (e *GPGEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
 	var plaintext []byte
 	if err := withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
 		plaintextAbsPath := tempDirAbsPath.JoinString("plaintext")
-		if err := e.decryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext); err != nil {
+		if err := e.doDecryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext); err != nil {
 			return err
 		}
 
@@ -41,7 +41,7 @@ func (e *GPGEncryption) Decrypt(ciphertext []byte) ([]byte, error) {
 // DecryptToFile implements Encryption.DecryptToFile.
 func (e *GPGEncryption) DecryptToFile(plaintextAbsPath AbsPath, ciphertext []byte) error {
 	return withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
-		return e.decryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext)
+		return e.doDecryptToFile(tempDirAbsPath, plaintextAbsPath, ciphertext)
 	})
 }
 
@@ -55,7 +55,7 @@ func (e *GPGEncryption) Encrypt(plaintext []byte) ([]byte, error) {
 		}
 
 		var err error
-		ciphertext, err = e.encryptFile(tempDirAbsPath, plaintextAbsPath)
+		ciphertext, err = e.doEncryptFile(tempDirAbsPath, plaintextAbsPath)
 		return err
 	}); err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func (e *GPGEncryption) EncryptFile(plaintextAbsPath AbsPath) ([]byte, error) {
 	var ciphertext []byte
 	if err := withPrivateTempDir(func(tempDirAbsPath AbsPath) error {
 		var err error
-		ciphertext, err = e.encryptFile(tempDirAbsPath, plaintextAbsPath)
+		ciphertext, err = e.doEncryptFile(tempDirAbsPath, plaintextAbsPath)
 		return err
 	}); err != nil {
 		return nil, err
@@ -90,14 +90,24 @@ func (e *GPGEncryption) decryptArgs(plaintextAbsPath, ciphertextAbsPath AbsPath)
 	return args
 }
 
-// decryptToFile decrypts ciphertext to plaintextAbsPath, using tempDirAbsPath
+// doDecryptToFile decrypts ciphertext to plaintextAbsPath, using tempDirAbsPath
 // for temporary files.
-func (e *GPGEncryption) decryptToFile(tempDirAbsPath, plaintextAbsPath AbsPath, ciphertext []byte) error {
+func (e *GPGEncryption) doDecryptToFile(tempDirAbsPath, plaintextAbsPath AbsPath, ciphertext []byte) error {
 	ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
 	if err := os.WriteFile(ciphertextAbsPath.String(), ciphertext, 0o600); err != nil {
 		return err
 	}
 	return e.run(e.decryptArgs(plaintextAbsPath, ciphertextAbsPath))
+}
+
+// doEncryptFile encrypts the file at plaintextAbsPath and returns the
+// ciphertext, using tempDirAbsPath for temporary files.
+func (e *GPGEncryption) doEncryptFile(tempDirAbsPath, plaintextAbsPath AbsPath) ([]byte, error) {
+	ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
+	if err := e.run(e.encryptArgs(plaintextAbsPath, ciphertextAbsPath)); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(ciphertextAbsPath.String())
 }
 
 // encryptArgs returns the arguments for encryption.
@@ -122,16 +132,6 @@ func (e *GPGEncryption) encryptArgs(plaintextAbsPath, ciphertextAbsPath AbsPath)
 	}
 	args = append(args, plaintextAbsPath.String())
 	return args
-}
-
-// encryptFile encrypts the file at plaintextAbsPath and returns the ciphertext,
-// using tempDirAbsPath for temporary files.
-func (e *GPGEncryption) encryptFile(tempDirAbsPath, plaintextAbsPath AbsPath) ([]byte, error) {
-	ciphertextAbsPath := tempDirAbsPath.JoinString("ciphertext" + e.EncryptedSuffix())
-	if err := e.run(e.encryptArgs(plaintextAbsPath, ciphertextAbsPath)); err != nil {
-		return nil, err
-	}
-	return os.ReadFile(ciphertextAbsPath.String())
 }
 
 // run runs the command with args.

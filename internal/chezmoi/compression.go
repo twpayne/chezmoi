@@ -36,8 +36,8 @@ func decompress(compressionFormat CompressionFormat, data []byte) ([]byte, error
 	return io.ReadAll(r)
 }
 
-// newDecompressReader returns a new io.ReadCloser that decompresses r with
-// compressionFormat. The caller must close the returned io.ReadCloser, which
+// newDecompressReader returns a new [io.ReadCloser] that decompresses r with
+// compressionFormat. The caller must close the returned [io.ReadCloser], which
 // does not close r.
 func newDecompressReader(compressionFormat CompressionFormat, r io.Reader) (io.ReadCloser, error) {
 	switch compressionFormat {

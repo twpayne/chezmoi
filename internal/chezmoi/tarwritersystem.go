@@ -45,12 +45,12 @@ func (s *TarWriterSystem) RunCmd(cmd *exec.Cmd) error {
 
 // RunScript implements System.RunScript.
 func (s *TarWriterSystem) RunScript(scriptName RelPath, dir AbsPath, data []byte, options RunScriptOptions) error {
-	return s.writeFile(scriptName.String(), data, 0o700)
+	return s.doWriteFile(scriptName.String(), data, 0o700)
 }
 
 // WriteFile implements System.WriteFile.
 func (s *TarWriterSystem) WriteFile(filename AbsPath, data []byte, perm fs.FileMode) error {
-	return s.writeFile(filename.String(), data, perm)
+	return s.doWriteFile(filename.String(), data, perm)
 }
 
 // WriteSymlink implements System.WriteSymlink.
@@ -62,8 +62,8 @@ func (s *TarWriterSystem) WriteSymlink(oldName string, newName AbsPath) error {
 	return s.tarWriter.WriteHeader(&header)
 }
 
-// writeFile writes a regular file called name to the archive.
-func (s *TarWriterSystem) writeFile(name string, data []byte, perm fs.FileMode) error {
+// doWriteFile writes a regular file called name to the archive.
+func (s *TarWriterSystem) doWriteFile(name string, data []byte, perm fs.FileMode) error {
 	header := s.headerTemplate
 	header.Typeflag = tar.TypeReg
 	header.Name = name

@@ -24,7 +24,7 @@ var emptyFilenameRegexp = regexp.MustCompile(`(?m)^-- (?:[ \t]* )?--\r?$`)
 // filename. This must be checked before parsing because txtar.Parse either
 // treats such markers as file content or panics.
 func lintMarkers(archiveFilename string, data []byte) error {
-	var errs []error
+	var errs []error //nolint:prealloc
 	for _, loc := range emptyFilenameRegexp.FindAllIndex(data, -1) {
 		line := 1 + bytes.Count(data[:loc[0]], []byte("\n"))
 		errs = append(errs, fmt.Errorf("%s:%d: empty filename", archiveFilename, line))

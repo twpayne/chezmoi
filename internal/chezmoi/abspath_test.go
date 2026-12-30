@@ -65,7 +65,7 @@ func TestNewAbsPathFromExtPath(t *testing.T) {
 		},
 		{
 			name:     "tilde_parent_file_windows",
-			extPath:  `~\..\other\file`,
+			extPath:  `~\..\other\file`, //nolint:misspell
 			expected: homeDirAbsPath.Dir().JoinString("other/file"),
 		},
 		{

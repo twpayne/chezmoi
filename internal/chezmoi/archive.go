@@ -193,8 +193,8 @@ func walkArchiveRar(data []byte, f WalkArchiveFunc) error {
 	return err
 }
 
-// forEachRarHeader calls f for each header in the rar archive data. If f returns
-// [fs.SkipDir] then it continues with the next header.
+// forEachRarHeader calls f for each header in the rar archive data. If f
+// returns [fs.SkipDir] then it continues with the next header.
 func forEachRarHeader(data []byte, f func(RelPath, *rardecode.FileHeader, io.Reader) error) error {
 	rarReader, err := rardecode.NewReader(bytes.NewReader(data))
 	if err != nil {

@@ -200,10 +200,13 @@ func TestWalkArchiveSkipDirOnNonDir(t *testing.T) {
 			data, err := tc.dataFunc(root)
 			assert.NoError(t, err)
 			var actualNames []string
-			assert.NoError(t, WalkArchive(data, tc.archiveFormat, func(name RelPath, _ fs.FileInfo, _ io.Reader, _ string) error {
-				actualNames = append(actualNames, name.String())
-				return fs.SkipDir
-			}))
+			assert.NoError(
+				t,
+				WalkArchive(data, tc.archiveFormat, func(name RelPath, _ fs.FileInfo, _ io.Reader, _ string) error {
+					actualNames = append(actualNames, name.String())
+					return fs.SkipDir
+				}),
+			)
 			assert.Equal(t, []string{"file1", "file2", "symlink1", "symlink2"}, actualNames)
 		})
 	}
@@ -280,14 +283,21 @@ func TestWalkArchiveRar(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var actual []entry
-			assert.NoError(t, WalkArchive(newRar(tc.entries), ArchiveFormatRar, func(name RelPath, info fs.FileInfo, _ io.Reader, _ string) error {
-				actual = append(actual, entry{
-					relPath: name.String(),
-					name:    info.Name(),
-					mode:    info.Mode(),
-				})
-				return tc.errs[name.String()]
-			}))
+			assert.NoError(
+				t,
+				WalkArchive(
+					newRar(tc.entries),
+					ArchiveFormatRar,
+					func(name RelPath, info fs.FileInfo, _ io.Reader, _ string) error {
+						actual = append(actual, entry{
+							relPath: name.String(),
+							name:    info.Name(),
+							mode:    info.Mode(),
+						})
+						return tc.errs[name.String()]
+					},
+				),
+			)
 			assert.Equal(t, tc.expected, actual)
 		})
 	}

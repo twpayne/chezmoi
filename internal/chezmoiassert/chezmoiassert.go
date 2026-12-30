@@ -23,7 +23,7 @@ func ErrorIs(tb testing.TB, err, target error, msgAndArgs ...any) {
 // ErrorIsType asserts that err is of type E.
 func ErrorIsType[E error](tb testing.TB, err error, msgAndArgs ...any) {
 	tb.Helper()
-	if _, ok := err.(E); ok {
+	if _, ok := err.(E); ok { //nolint:errorlint
 		return
 	}
 	var zero E
