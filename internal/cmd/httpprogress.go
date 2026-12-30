@@ -145,7 +145,8 @@ func newHTTPProgressModel(url string, contentLength int64, cancel context.Cancel
 
 // newHTTPProgressMeterBodyReadCloser returns a new
 // httpProgressMeterBodyReadCloser that displays the progress of reading from
-// resp's Body. cancel must cancel the context of the request that produced resp.
+// resp's Body. cancel must cancel the context of the request that produced
+// resp.
 func newHTTPProgressMeterBodyReadCloser(
 	resp *http.Response,
 	cancel context.CancelFunc,
@@ -205,9 +206,9 @@ func (rc *httpProgressMeterBodyReadCloser) Close() error {
 	}
 }
 
-// Read implements io.ReadCloser.Read. It communicates progress to the
-// bubbletea program. If the user cancels then it returns an error other than
-// io.EOF so that callers do not mistake truncated data for a complete response.
+// Read implements io.ReadCloser.Read. It communicates progress to the bubbletea
+// program. If the user cancels then it returns an error other than [io.EOF] so
+// that callers do not mistake truncated data for a complete response.
 func (rc *httpProgressMeterBodyReadCloser) Read(p []byte) (int, error) {
 	if rc.canceled.Load() {
 		return 0, chezmoi.NewExitWithCodeError(0)

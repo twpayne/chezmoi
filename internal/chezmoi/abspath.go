@@ -17,16 +17,16 @@ var (
 	RootAbsPath  = NewAbsPath("/")
 )
 
-// An AbsPath is a path with forward slashes. It is normally absolute, but this is
-// not enforced as some values, for example "-" for stdout and target names in
-// archives and dumps, are not absolute paths.
+// An AbsPath is a path with forward slashes. It is normally absolute, but this
+// is not enforced as some values, for example "-" for stdout and target names
+// in archives and dumps, are not absolute paths.
 type AbsPath struct {
 	absPath string
 }
 
-// NewAbsPath returns a new AbsPath with absPath's separators converted to forward
-// slashes. It does not check that absPath is absolute. Use NewAbsPathFromExtPath
-// or NormalizePath to make a path absolute.
+// NewAbsPath returns a new AbsPath with absPath's separators converted to
+// forward slashes. It does not check that absPath is absolute. Use
+// NewAbsPathFromExtPath or NormalizePath to make a path absolute.
 func NewAbsPath(absPath string) AbsPath {
 	return AbsPath{
 		absPath: filepath.ToSlash(absPath),

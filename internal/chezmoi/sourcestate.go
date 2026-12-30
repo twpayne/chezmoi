@@ -124,12 +124,12 @@ type ExternalArchive struct {
 }
 
 type ExternalChecksum struct {
-	MD5    HexBytes `json:"md5"       toml:"md5"       yaml:"md5"`
-	SHA1   HexBytes `json:"sha1"      toml:"sha1"      yaml:"sha1"`
-	SHA256 HexBytes `json:"sha256"    toml:"sha256"    yaml:"sha256"`
-	SHA384 HexBytes `json:"sha384"    toml:"sha384"    yaml:"sha384"`
-	SHA512 HexBytes `json:"sha512"    toml:"sha512"    yaml:"sha512"`
-	Size   int      `json:"size"      toml:"size"      yaml:"size"`
+	MD5    HexBytes `json:"md5"    toml:"md5"    yaml:"md5"`
+	SHA1   HexBytes `json:"sha1"   toml:"sha1"   yaml:"sha1"`
+	SHA256 HexBytes `json:"sha256" toml:"sha256" yaml:"sha256"`
+	SHA384 HexBytes `json:"sha384" toml:"sha384" yaml:"sha384"`
+	SHA512 HexBytes `json:"sha512" toml:"sha512" yaml:"sha512"`
+	Size   int      `json:"size"   toml:"size"   yaml:"size"`
 }
 
 type ExternalClone struct {
