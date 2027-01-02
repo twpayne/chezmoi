@@ -2,11 +2,13 @@ package cmd
 
 import (
 	"bytes"
+	"io/fs"
 	"testing"
 
 	"github.com/alecthomas/assert/v2"
 	"github.com/twpayne/go-vfs/v5"
 
+	"chezmoi.io/chezmoi/v2/internal/chezmoiassert"
 	"chezmoi.io/chezmoi/v2/internal/chezmoitest"
 )
 
@@ -16,6 +18,7 @@ func TestUnmanagedCmd(t *testing.T) {
 		root           any
 		postFunc       func(vfs.FS) error
 		args           []string
+		expectedErr    error
 		expectedOutput string
 	}{
 		{
@@ -64,6 +67,14 @@ func TestUnmanagedCmd(t *testing.T) {
 				".local",
 			),
 		},
+		{
+			name: "absent",
+			root: map[string]any{
+				"/home/user": map[string]any{},
+			},
+			args:        []string{"~/absent"},
+			expectedErr: fs.ErrNotExist,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			chezmoitest.WithTestFS(t, tc.root, func(fileSystem vfs.FS) {
@@ -72,8 +83,14 @@ func TestUnmanagedCmd(t *testing.T) {
 				}
 				stdout := &bytes.Buffer{}
 				config := newTestConfig(t, fileSystem, withStdout(stdout))
-				assert.NoError(t, config.execute(append([]string{"unmanaged"}, tc.args...)))
-				assert.Equal(t, tc.expectedOutput, stdout.String())
+				err := config.execute(append([]string{"unmanaged"}, tc.args...))
+				if tc.expectedErr == nil {
+					assert.NoError(t, err)
+					assert.Equal(t, tc.expectedOutput, stdout.String())
+				} else {
+					assert.Error(t, err)
+					chezmoiassert.ErrorIs(t, err, tc.expectedErr)
+				}
 			})
 		})
 	}

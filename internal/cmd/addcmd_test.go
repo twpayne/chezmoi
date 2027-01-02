@@ -4,7 +4,6 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"runtime"
 	"testing"
 
@@ -313,9 +312,31 @@ func TestAddCmdChmod(t *testing.T) {
 			".dir/subdir/file": "# contents of .dir/subdir/file\n",
 		},
 	}, func(fileSystem vfs.FS) {
-		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "/home/user/.dir"}))
+		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "~/.dir"}))
 		assert.NoError(t, fileSystem.Chmod("/home/user/.dir/subdir", 0o700))
-		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "--force", "/home/user/.dir"}))
+		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "--force", "~/.dir"}))
+	})
+}
+
+func TestAddCmdIgnoredPermissionError(t *testing.T) {
+	chezmoitest.WithTestFS(t, map[string]any{
+		"/home/user": map[string]any{
+			".local/share/chezmoi": map[string]any{
+				".chezmoiignore": ".dir/private",
+			},
+			".dir/private/file": "# contents of .dir/private/file\n",
+		},
+	}, func(fileSystem vfs.FS) {
+		assert.NoError(t, fileSystem.Chmod("/home/user/.dir/private", 0o000))
+		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "~/.dir"}))
+		vfst.RunTests(t, fileSystem, "",
+			vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestIsDir(),
+			),
+			vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/private",
+				vfst.TestDoesNotExist(),
+			),
+		)
 	})
 }
 
@@ -325,16 +346,11 @@ func TestAddCmdSecretsError(t *testing.T) {
 			".secret": "SUMO_ACCESS_KEY: gxq3rJQkS6qovOg9UY2Q70iH1jFZx0WBrrsiAYv4XHodogAwTKyLzvFK4neRN8Dk",
 		},
 	}, func(fileSystem vfs.FS) {
-		assert.Error(t, newTestConfig(t, fileSystem).execute([]string{"add", "--secrets=error", "/home/user/.secret"}))
+		assert.Error(t, newTestConfig(t, fileSystem).execute([]string{"add", "--secrets=error", "~/.secret"}))
 	})
 }
 
 func TestIssue4107(t *testing.T) {
-	if runtime.GOOS == "windows" && os.Getenv("GITHUB_RUN_ID") != "" {
-		// FIXME fix this test. It may be failing because the home directory on
-		// GitHub Actions is on the D: drive
-		t.Skip("skipping failing test on Windows on GitHub Actions")
-	}
 	chezmoitest.WithTestFS(t, map[string]any{
 		"/home/user": map[string]any{
 			".secret": "SUMO_ACCESS_KEY: gxq3rJQkS6qovOg9UY2Q70iH1jFZx0WBrrsiAYv4XHodogAwTKyLzvFK4neRN8Dk",
@@ -346,16 +362,11 @@ func TestIssue4107(t *testing.T) {
 			},
 		},
 	}, func(fileSystem vfs.FS) {
-		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "--secrets=ignore", "/home/user/.secret"}))
+		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "--secrets=ignore", "~/.secret"}))
 	})
 }
 
 func TestIssue4873(t *testing.T) {
-	if runtime.GOOS == "windows" && os.Getenv("GITHUB_RUN_ID") != "" {
-		// FIXME fix this test. It may be failing because the home directory on
-		// GitHub Actions is on the D: drive
-		t.Skip("skipping failing test on Windows on GitHub Actions")
-	}
 	httpServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		tar, err := archivetest.NewTar(map[string]any{
 			"dir": map[string]any{
@@ -381,6 +392,6 @@ func TestIssue4873(t *testing.T) {
 			},
 		},
 	}, func(fileSystem vfs.FS) {
-		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "/home/user/.local/bin/opencode-docker"}))
+		assert.NoError(t, newTestConfig(t, fileSystem).execute([]string{"add", "~/.local/bin/opencode-docker"}))
 	})
 }
