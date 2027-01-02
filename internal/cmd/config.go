@@ -1312,8 +1312,7 @@ func (c *Config) destAbsPathInfos(
 		}
 		if options.recursive {
 			walkFunc := func(destAbsPath chezmoi.AbsPath, fileInfo fs.FileInfo, err error) error {
-				switch {
-				case errors.Is(err, fs.ErrNotExist):
+				if errors.Is(err, fs.ErrNotExist) {
 					switch options.onNotExist {
 					case onNotExistError:
 						return err
@@ -1324,13 +1323,11 @@ func (c *Config) destAbsPathInfos(
 						}
 					}
 					return nil
-				case err != nil:
-					return err
 				}
 
-				targetRelPath, err := c.targetRelPath(destAbsPath)
-				if err != nil {
-					return err
+				targetRelPath, targetRelPathErr := c.targetRelPath(destAbsPath)
+				if targetRelPathErr != nil {
+					return targetRelPathErr
 				}
 				if sourceState.Ignore(targetRelPath) {
 					options.onIgnoreFunc(targetRelPath)
@@ -1338,6 +1335,9 @@ func (c *Config) destAbsPathInfos(
 						return fs.SkipDir
 					}
 					return nil
+				}
+				if err != nil {
+					return err
 				}
 
 				if options.follow && fileInfo.Mode().Type() == fs.ModeSymlink {

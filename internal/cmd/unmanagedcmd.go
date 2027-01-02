@@ -62,6 +62,9 @@ func (c *Config) runUnmanagedCmd(cmd *cobra.Command, args []string, sourceState 
 	unmanagedRelPaths := set.Of[chezmoi.RelPath]()
 	walkFunc := func(destAbsPath chezmoi.AbsPath, fileInfo fs.FileInfo, err error) error {
 		if err != nil {
+			if !c.keepGoing {
+				return fmt.Errorf("%s: %w", destAbsPath, err)
+			}
 			c.errorf("%s: %v\n", destAbsPath, err)
 			if fileInfo == nil || fileInfo.IsDir() {
 				return fs.SkipDir
